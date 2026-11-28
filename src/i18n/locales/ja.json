@@ -65,6 +65,7 @@
   },
   "splashtag": {
     "presetMode": "プリセットから選択",
+    "splitMode": "前編・後編入力",
     "customMode": "自由入力",
     "adjectiveLabel": "前編（形容詞）",
     "subjectLabel": "後編（名詞）",

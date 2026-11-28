@@ -65,6 +65,7 @@
   },
   "splashtag": {
     "presetMode": "Presets (JP)",
+    "splitMode": "Prefix + Suffix",
     "customMode": "Custom Text",
     "adjectiveLabel": "Prefix (前編)",
     "subjectLabel": "Suffix (後編)",

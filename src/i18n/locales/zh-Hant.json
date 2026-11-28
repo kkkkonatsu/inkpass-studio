@@ -65,6 +65,7 @@
   },
   "splashtag": {
     "presetMode": "預設選擇（日文）",
+    "splitMode": "前後段輸入",
     "customMode": "自訂輸入",
     "adjectiveLabel": "前半段（前編）",
     "subjectLabel": "後半段（後編）",

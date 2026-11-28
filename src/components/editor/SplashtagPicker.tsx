@@ -21,6 +21,37 @@ interface SplashtagPickerProps {
   onChange: (nextValue: string) => void
 }
 
+function splitCustomSplashtag(
+  raw: string,
+  catalog: SplashtagCatalog | null,
+  preferredJoiner: string
+): { adjective: string; subject: string; joiner: string } {
+  if (!raw.trim()) {
+    return { adjective: '', subject: '', joiner: preferredJoiner }
+  }
+  if (catalog) {
+    const parsed = parseSplashtagValue(raw, catalog, preferredJoiner)
+    if (parsed) return parsed
+  }
+  const fullIdx = raw.indexOf(FULL_WIDTH_SPACE)
+  if (fullIdx >= 0) {
+    return {
+      adjective: raw.slice(0, fullIdx),
+      subject: raw.slice(fullIdx + 1),
+      joiner: FULL_WIDTH_SPACE,
+    }
+  }
+  const halfIdx = raw.indexOf(' ')
+  if (halfIdx >= 0) {
+    return {
+      adjective: raw.slice(0, halfIdx),
+      subject: raw.slice(halfIdx + 1),
+      joiner: preferredJoiner || ' ',
+    }
+  }
+  return { adjective: raw, subject: '', joiner: preferredJoiner }
+}
+
 /**
  * Searchable two-part Japanese Splatoon 3 二つ名 (Splashtag Title) picker.
  * Displays localized translations in parentheses (and lets users search in EN / ZH / JA),
@@ -32,12 +63,13 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
   const allowCustom = field.allowCustom ?? true
 
   const [catalog, setCatalog] = React.useState<SplashtagCatalog | null>(null)
-  const [mode, setMode] = React.useState<'preset' | 'custom'>('preset')
+  const [mode, setMode] = React.useState<'preset' | 'split' | 'custom'>('preset')
   const [activeJoiner, setActiveJoiner] = React.useState<string>(defaultJoiner)
   const [selectedAdj, setSelectedAdj] = React.useState('')
   const [selectedSubj, setSelectedSubj] = React.useState('')
   const [adjQuery, setAdjQuery] = React.useState('')
   const [subjQuery, setSubjQuery] = React.useState('')
+  const lastEmittedRef = React.useRef<string | null>(null)
 
   React.useEffect(() => {
     setActiveJoiner(defaultJoiner)
@@ -54,10 +86,18 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
   }, [])
 
   React.useEffect(() => {
-    if (!catalog) return
+    if (value === lastEmittedRef.current) return
+    lastEmittedRef.current = value
+
     if (!value.trim()) {
       setSelectedAdj('')
       setSelectedSubj('')
+      return
+    }
+    if (!catalog) {
+      const split = splitCustomSplashtag(value, null, activeJoiner)
+      setSelectedAdj(split.adjective)
+      setSelectedSubj(split.subject)
       return
     }
     const parsed = parseSplashtagValue(value, catalog, activeJoiner)
@@ -67,8 +107,20 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
       if (parsed.joiner !== activeJoiner) {
         setActiveJoiner(parsed.joiner)
       }
+    } else if (mode === 'split') {
+      const split = splitCustomSplashtag(value, catalog, activeJoiner)
+      setSelectedAdj(split.adjective)
+      setSelectedSubj(split.subject)
     }
-  }, [catalog, value, activeJoiner])
+  }, [catalog, value, activeJoiner, mode])
+
+  const sampleParts = React.useMemo(
+    () =>
+      field.sampleValue
+        ? splitCustomSplashtag(field.sampleValue, catalog, defaultJoiner)
+        : { adjective: '', subject: '', joiner: defaultJoiner },
+    [field.sampleValue, catalog, defaultJoiner]
+  )
 
   const filteredAdjectives = React.useMemo(() => {
     if (!catalog) return []
@@ -86,7 +138,9 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
   const updateParts = (nextAdj: string, nextSubj: string, joinerToUse = activeJoiner) => {
     setSelectedAdj(nextAdj)
     setSelectedSubj(nextSubj)
-    onChange(`${nextAdj}${nextAdj && nextSubj ? joinerToUse : ''}${nextSubj}`)
+    const combined = `${nextAdj}${nextAdj && nextSubj ? joinerToUse : ''}${nextSubj}`
+    lastEmittedRef.current = combined
+    onChange(combined)
   }
 
   const handleToggleFullWidthSpace = (checked: boolean) => {
@@ -98,23 +152,39 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
     }
   }
 
+  const handleSwitchMode = (nextMode: 'preset' | 'split' | 'custom') => {
+    if (nextMode === 'split') {
+      const combined = `${selectedAdj}${selectedAdj && selectedSubj ? activeJoiner : ''}${selectedSubj}`
+      if (value && value !== combined) {
+        const split = splitCustomSplashtag(value, catalog, activeJoiner)
+        setSelectedAdj(split.adjective)
+        setSelectedSubj(split.subject)
+        if (split.joiner === FULL_WIDTH_SPACE) {
+          setActiveJoiner(FULL_WIDTH_SPACE)
+        }
+      }
+    }
+    setMode(nextMode)
+  }
+
   const handleRandom = () => {
     if (!catalog) return
     const picked = pickRandomSplashtag(catalog, activeJoiner)
-    setMode('preset')
+    if (mode === 'custom') setMode('preset')
     setSelectedAdj(picked.adjective)
     setSelectedSubj(picked.subject)
+    lastEmittedRef.current = picked.combined
     onChange(picked.combined)
   }
 
   return (
     <div className="space-y-2.5 rounded-lg border-2 border-chaos-black/15 bg-white/80 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onClick={() => setMode('preset')}
-            className={`rounded px-2.5 py-1 text-xs font-bold transition-colors ${
+            onClick={() => handleSwitchMode('preset')}
+            className={`cursor-pointer rounded px-2.5 py-1 text-xs font-bold transition-colors ${
               mode === 'preset'
                 ? 'bg-chaos-black text-yellow'
                 : 'bg-chaos-black/10 text-chaos-black hover:bg-chaos-black/20'
@@ -123,17 +193,30 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
             {t('splashtag.presetMode')}
           </button>
           {allowCustom && (
-            <button
-              type="button"
-              onClick={() => setMode('custom')}
-              className={`rounded px-2.5 py-1 text-xs font-bold transition-colors ${
-                mode === 'custom'
-                  ? 'bg-chaos-black text-yellow'
-                  : 'bg-chaos-black/10 text-chaos-black hover:bg-chaos-black/20'
-              }`}
-            >
-              {t('splashtag.customMode')}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => handleSwitchMode('split')}
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-bold transition-colors ${
+                  mode === 'split'
+                    ? 'bg-chaos-black text-yellow'
+                    : 'bg-chaos-black/10 text-chaos-black hover:bg-chaos-black/20'
+                }`}
+              >
+                {t('splashtag.splitMode')}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchMode('custom')}
+                className={`cursor-pointer rounded px-2.5 py-1 text-xs font-bold transition-colors ${
+                  mode === 'custom'
+                    ? 'bg-chaos-black text-yellow'
+                    : 'bg-chaos-black/10 text-chaos-black hover:bg-chaos-black/20'
+                }`}
+              >
+                {t('splashtag.customMode')}
+              </button>
+            </>
           )}
         </div>
 
@@ -148,7 +231,7 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
         </button>
       </div>
 
-      {mode === 'preset' && (
+      {mode !== 'custom' && (
         <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-chaos-black/80">
           <input
             type="checkbox"
@@ -174,9 +257,35 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
             field.sampleValue ||
             t('editor.customInputPlaceholder')
           }
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            lastEmittedRef.current = e.target.value
+            onChange(e.target.value)
+          }}
           className="w-full"
         />
+      ) : mode === 'split' ? (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <label className="space-y-1 text-xs font-bold text-chaos-black/75">
+            <span>{t('splashtag.adjectiveLabel')}</span>
+            <Input
+              type="text"
+              value={selectedAdj}
+              placeholder={sampleParts.adjective}
+              onChange={(e) => updateParts(e.target.value, selectedSubj)}
+              className="w-full"
+            />
+          </label>
+          <label className="space-y-1 text-xs font-bold text-chaos-black/75">
+            <span>{t('splashtag.subjectLabel')}</span>
+            <Input
+              type="text"
+              value={selectedSubj}
+              placeholder={sampleParts.subject}
+              onChange={(e) => updateParts(selectedAdj, e.target.value)}
+              className="w-full"
+            />
+          </label>
+        </div>
       ) : !catalog ? (
         <p className="text-xs font-medium text-chaos-black/60">{t('splashtag.loading')}</p>
       ) : (
