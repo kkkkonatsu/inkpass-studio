@@ -5,14 +5,15 @@ import { useI18n } from '@/i18n'
 import {
   loadSplashtagTitles,
   matchesPresetQuery,
+  parseSplashtagValue,
   pickRandomSplashtag,
-  splitSplashtagValue,
   type SplashtagCatalog,
 } from '@/presets'
-import type { SplashtagTitleFieldConfig } from '@/templates/schema'
+import { getLocalizedText, type SplashtagTitleFieldConfig } from '@/templates/schema'
 import { PresetOptionText } from './PresetOptionText'
 
 const MAX_VISIBLE_OPTIONS = 120
+const FULL_WIDTH_SPACE = '\u3000'
 
 interface SplashtagPickerProps {
   field: SplashtagTitleFieldConfig
@@ -27,15 +28,20 @@ interface SplashtagPickerProps {
  */
 export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps) {
   const { locale, t } = useI18n()
-  const joiner = field.joiner ?? ''
+  const defaultJoiner = field.joiner ?? ''
   const allowCustom = field.allowCustom ?? true
 
   const [catalog, setCatalog] = React.useState<SplashtagCatalog | null>(null)
   const [mode, setMode] = React.useState<'preset' | 'custom'>('preset')
+  const [activeJoiner, setActiveJoiner] = React.useState<string>(defaultJoiner)
   const [selectedAdj, setSelectedAdj] = React.useState('')
   const [selectedSubj, setSelectedSubj] = React.useState('')
   const [adjQuery, setAdjQuery] = React.useState('')
   const [subjQuery, setSubjQuery] = React.useState('')
+
+  React.useEffect(() => {
+    setActiveJoiner(defaultJoiner)
+  }, [field.id, defaultJoiner])
 
   React.useEffect(() => {
     let active = true
@@ -54,12 +60,15 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
       setSelectedSubj('')
       return
     }
-    const split = splitSplashtagValue(value, catalog, joiner)
-    if (split) {
-      setSelectedAdj(split.adjective)
-      setSelectedSubj(split.subject)
+    const parsed = parseSplashtagValue(value, catalog, activeJoiner)
+    if (parsed) {
+      setSelectedAdj(parsed.adjective)
+      setSelectedSubj(parsed.subject)
+      if (parsed.joiner !== activeJoiner) {
+        setActiveJoiner(parsed.joiner)
+      }
     }
-  }, [catalog, value, joiner])
+  }, [catalog, value, activeJoiner])
 
   const filteredAdjectives = React.useMemo(() => {
     if (!catalog) return []
@@ -74,15 +83,24 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
   const visibleAdjectives = filteredAdjectives.slice(0, MAX_VISIBLE_OPTIONS)
   const visibleSubjects = filteredSubjects.slice(0, MAX_VISIBLE_OPTIONS)
 
-  const updateParts = (nextAdj: string, nextSubj: string) => {
+  const updateParts = (nextAdj: string, nextSubj: string, joinerToUse = activeJoiner) => {
     setSelectedAdj(nextAdj)
     setSelectedSubj(nextSubj)
-    onChange(`${nextAdj}${nextAdj && nextSubj ? joiner : ''}${nextSubj}`)
+    onChange(`${nextAdj}${nextAdj && nextSubj ? joinerToUse : ''}${nextSubj}`)
+  }
+
+  const handleToggleFullWidthSpace = (checked: boolean) => {
+    const fallbackJoiner = defaultJoiner === FULL_WIDTH_SPACE ? '' : defaultJoiner
+    const nextJoiner = checked ? FULL_WIDTH_SPACE : fallbackJoiner
+    setActiveJoiner(nextJoiner)
+    if (selectedAdj && selectedSubj) {
+      updateParts(selectedAdj, selectedSubj, nextJoiner)
+    }
   }
 
   const handleRandom = () => {
     if (!catalog) return
-    const picked = pickRandomSplashtag(catalog, joiner)
+    const picked = pickRandomSplashtag(catalog, activeJoiner)
     setMode('preset')
     setSelectedAdj(picked.adjective)
     setSelectedSubj(picked.subject)
@@ -130,6 +148,17 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
         </button>
       </div>
 
+      {mode === 'preset' && (
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-chaos-black/80">
+          <input
+            type="checkbox"
+            checked={activeJoiner === FULL_WIDTH_SPACE}
+            onChange={(e) => handleToggleFullWidthSpace(e.target.checked)}
+          />
+          <span>{t('splashtag.fullWidthSpace')}</span>
+        </label>
+      )}
+
       {value && (
         <div className="rounded bg-chaos-black/5 px-2.5 py-1.5 text-xs font-bold text-chaos-black">
           {t('splashtag.preview', { value })}
@@ -140,7 +169,11 @@ export function SplashtagPicker({ field, value, onChange }: SplashtagPickerProps
         <Input
           type="text"
           value={value}
-          placeholder={t('editor.customInputPlaceholder')}
+          placeholder={
+            getLocalizedText(field.placeholder, locale) ||
+            field.sampleValue ||
+            t('editor.customInputPlaceholder')
+          }
           onChange={(e) => onChange(e.target.value)}
           className="w-full"
         />

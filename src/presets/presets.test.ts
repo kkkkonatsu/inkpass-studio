@@ -4,6 +4,7 @@ import {
   loadSalmonRunRanks,
   loadSplashtagTitles,
   matchesPresetQuery,
+  parseSplashtagValue,
   pickRandomSplashtag,
   splitSplashtagValue,
 } from './index'
@@ -49,6 +50,15 @@ describe('Splatoon 3 official Japanese preset catalogs with translations', () =>
       adjective: 'クマサン商会の',
       subject: 'アルバイター',
     })
+    expect(parseSplashtagValue('海女美術大学の\u3000アーティスト', catalog)).toEqual({
+      adjective: '海女美術大学の',
+      subject: 'アーティスト',
+      joiner: '\u3000',
+    })
+    const pickedFullWidth = pickRandomSplashtag(catalog, '\u3000', () => 0)
+    expect(pickedFullWidth.combined).toBe(
+      `${catalog.adjectives[0].value}\u3000${catalog.subjects[0].value}`
+    )
     expect(splitSplashtagValue('完全オリジナル称号', catalog)).toBeNull()
 
     const inkblotAdj = catalog.adjectives.find((a) => a.value === '海女美術大学の')!

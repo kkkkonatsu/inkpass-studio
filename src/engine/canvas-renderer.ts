@@ -1,5 +1,6 @@
 import { buildCardFontStack, findBundledFont, type BundledCardFont } from '@/fonts'
 import {
+  resolveFieldSource,
   resolveTemplateAssetUrl,
   type BarcodeFieldConfig,
   type CardFieldValues,
@@ -506,16 +507,23 @@ export async function renderSideToCanvas(
 
   // 3. User fields (skipped in 'blank' mode so users can export an empty template!)
   if (mode === 'filled') {
+    const allFieldsMap = new Map<string, TemplateField>()
+    for (const s of template.sides) {
+      for (const f of s.fields) allFieldsMap.set(f.id, f)
+    }
+
     for (const field of side.fields) {
+      const sourceField = resolveFieldSource(field, allFieldsMap)
+      const rawValue = values[sourceField.id] ?? ''
+
       if (field.type === 'photo') {
-        await drawPhotoField(ctx, field, values[field.id], Boolean(options.showDebugBoxes))
+        await drawPhotoField(ctx, field, rawValue || undefined, Boolean(options.showDebugBoxes))
       } else if (field.type === 'barcode') {
-        const encoded = field.sourceFieldId ? values[field.sourceFieldId] : values[field.id]
-        if (encoded) {
-          drawBarcodeField(ctx, field, encoded)
+        if (rawValue) {
+          drawBarcodeField(ctx, field, rawValue)
         }
       } else if (field.type === 'date') {
-        const formatted = formatDateString(values[field.id] ?? '', field.format, {
+        const formatted = formatDateString(rawValue, field.format, {
           fullWidth: field.fullWidth,
         })
         drawTextField(
@@ -527,10 +535,14 @@ export async function renderSideToCanvas(
           options.extraFonts
         )
       } else {
+        const displayValue =
+          sourceField.type === 'date'
+            ? formatDateString(rawValue, sourceField.format, { fullWidth: sourceField.fullWidth })
+            : rawValue
         drawTextField(
           ctx,
           field,
-          values[field.id] ?? '',
+          displayValue,
           resolvedDefaultFontFamily,
           resolvedOverrideFontFamily,
           options.extraFonts

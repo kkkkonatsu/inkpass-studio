@@ -22,6 +22,47 @@ export function toFullWidth(text: string): string {
     .replace(/ /g, '\u3000')
 }
 
+/** Inserts `insertion` into `current` replacing `[start, end)`, returning the new text and cursor index. */
+export function applyTextInsert(
+  current: string,
+  start: number,
+  end: number,
+  insertion: string
+): { value: string; cursor: number } {
+  const safeStart = Math.max(0, Math.min(current.length, start))
+  const safeEnd = Math.max(safeStart, Math.min(current.length, end))
+  const value = `${current.slice(0, safeStart)}${insertion}${current.slice(safeEnd)}`
+  return { value, cursor: safeStart + insertion.length }
+}
+
+/**
+ * Converts either the selected slice `[start, end)` (when non-empty) or the entire string
+ * to full-width (全角) characters, preserving cursor/selection offsets.
+ */
+export function applyFullWidthTransform(
+  current: string,
+  start: number,
+  end: number
+): { value: string; selectionStart: number; selectionEnd: number } {
+  const safeStart = Math.max(0, Math.min(current.length, start))
+  const safeEnd = Math.max(safeStart, Math.min(current.length, end))
+
+  if (safeStart < safeEnd) {
+    const converted = toFullWidth(current.slice(safeStart, safeEnd))
+    return {
+      value: `${current.slice(0, safeStart)}${converted}${current.slice(safeEnd)}`,
+      selectionStart: safeStart,
+      selectionEnd: safeStart + converted.length,
+    }
+  }
+
+  return {
+    value: toFullWidth(current),
+    selectionStart: safeStart,
+    selectionEnd: safeStart,
+  }
+}
+
 /**
  * Formats an ISO date ("2026-04-01") or Japanese era string ("令和8年4月1日" / "R8.4.1")
  * using single-pass tokens so Western & Japanese Era tokens never collide:
@@ -108,6 +149,161 @@ export function generateRandomPattern(pattern: string, rng: () => number = Math.
     }
   }
   return out
+}
+
+type PatternToken = { kind: 'literal'; text: string } | { kind: 'slot'; index: number }
+
+function tokenizeMultiPartPattern(pattern: string): PatternToken[] {
+  const tokens: PatternToken[] = []
+  const regex = /\{([1-3])\}/g
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+
+  while ((match = regex.exec(pattern)) !== null) {
+    if (match.index > lastIndex) {
+      tokens.push({ kind: 'literal', text: pattern.slice(lastIndex, match.index) })
+    }
+    tokens.push({ kind: 'slot', index: Number(match[1]) - 1 })
+    lastIndex = match.index + match[0].length
+  }
+
+  if (lastIndex < pattern.length) {
+    tokens.push({ kind: 'literal', text: pattern.slice(lastIndex) })
+  }
+
+  return tokens
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+export function getDefaultMultiPartPattern(partCount: number): string {
+  return partCount >= 3 ? '{1}\u3000{2}\u3000{3}' : '{1}\u3000{2}'
+}
+
+/**
+ * Combines 2–3 sub-input values using a pattern like `"{1}　{2}"` or `"{1} / {2} / {3}"`.
+ * Omits dangling separators around empty sub-inputs while preserving exact literal formatting
+ * when all referenced slots are filled.
+ */
+export function formatMultiPartValue(parts: readonly string[], pattern?: string): string {
+  const effectivePattern = pattern?.trim() ? pattern : getDefaultMultiPartPattern(parts.length)
+  const tokens = tokenizeMultiPartPattern(effectivePattern)
+  const slotTokens = tokens.filter((t): t is { kind: 'slot'; index: number } => t.kind === 'slot')
+
+  if (slotTokens.length === 0) {
+    return parts.filter(Boolean).join('\u3000')
+  }
+
+  const hasValue = (slotIndex: number) => Boolean((parts[slotIndex] ?? '').trim())
+  const populatedSlots = slotTokens.filter((t) => hasValue(t.index))
+  if (populatedSlots.length === 0) return ''
+
+  // All referenced slots are filled -> substitute verbatim
+  if (populatedSlots.length === slotTokens.length) {
+    return tokens.map((t) => (t.kind === 'literal' ? t.text : (parts[t.index] ?? ''))).join('')
+  }
+
+  // Partial input -> include leading/trailing literals only when their adjacent slot is filled,
+  // and emit the separator immediately following each populated slot when another populated slot follows.
+  let out = ''
+  const firstToken = tokens[0]
+  if (firstToken?.kind === 'literal' && hasValue(slotTokens[0].index)) {
+    out += firstToken.text
+  }
+
+  let seenPopulated = 0
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i]
+    if (token.kind !== 'slot') continue
+    if (!hasValue(token.index)) continue
+
+    out += parts[token.index] ?? ''
+    seenPopulated += 1
+
+    if (seenPopulated < populatedSlots.length) {
+      const nextToken = tokens[i + 1]
+      if (nextToken?.kind === 'literal') {
+        out += nextToken.text
+      }
+    }
+  }
+
+  const lastToken = tokens[tokens.length - 1]
+  if (lastToken?.kind === 'literal' && hasValue(slotTokens[slotTokens.length - 1].index)) {
+    out += lastToken.text
+  }
+
+  return out
+}
+
+/**
+ * Parses a combined text string back into `partCount` sub-values using `pattern`.
+ * Returns `null` if the string does not match the pattern (e.g. free-form custom text).
+ */
+export function parseMultiPartValue(
+  value: string,
+  pattern: string | undefined,
+  partCount: number
+): string[] | null {
+  const count = Math.max(2, Math.min(3, partCount))
+  if (!value) return Array.from({ length: count }, () => '')
+
+  const effectivePattern = pattern?.trim() ? pattern : getDefaultMultiPartPattern(count)
+  const tokens = tokenizeMultiPartPattern(effectivePattern)
+  const slotPositions = tokens
+    .map((t, idx) => (t.kind === 'slot' ? { idx, slotIndex: t.index } : null))
+    .filter((entry): entry is { idx: number; slotIndex: number } => entry !== null)
+
+  if (slotPositions.length === 0) return null
+
+  // Build full-pattern regex matching all referenced slots
+  const lastSlotTokenIdx = slotPositions[slotPositions.length - 1].idx
+  let regexSource = '^'
+  const captureOrder: number[] = []
+  for (let i = 0; i < tokens.length; i += 1) {
+    const token = tokens[i]
+    if (token.kind === 'literal') {
+      regexSource += escapeRegExp(token.text)
+    } else {
+      captureOrder.push(token.index)
+      regexSource += i === lastSlotTokenIdx ? '(.*)' : '(.*?)'
+    }
+  }
+  regexSource += '$'
+
+  const match = new RegExp(regexSource, 's').exec(value)
+  if (match) {
+    const result = Array.from({ length: count }, () => '')
+    captureOrder.forEach((slotIndex, captureIdx) => {
+      if (slotIndex >= 0 && slotIndex < count) {
+        result[slotIndex] = match[captureIdx + 1] ?? ''
+      }
+    })
+    return result
+  }
+
+  // Fallback for single-part partial value (e.g. only part 1 filled without trailing separator)
+  const innerLiterals = tokens
+    .slice(slotPositions[0].idx + 1, lastSlotTokenIdx)
+    .filter((t): t is { kind: 'literal'; text: string } => t.kind === 'literal' && t.text.length > 0)
+  const firstToken = tokens[0]
+  const lastToken = tokens[tokens.length - 1]
+  const hasLeadingLiteral = firstToken?.kind === 'literal' && firstToken.text.length > 0
+  const hasTrailingLiteral = lastToken?.kind === 'literal' && lastToken.text.length > 0
+
+  if (
+    !hasLeadingLiteral &&
+    !hasTrailingLiteral &&
+    innerLiterals.every((lit) => !value.includes(lit.text))
+  ) {
+    const result = Array.from({ length: count }, () => '')
+    result[0] = value
+    return result
+  }
+
+  return null
 }
 
 /**

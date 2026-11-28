@@ -40,6 +40,7 @@
     "customOption": "Custom / Other...",
     "customInputPlaceholder": "Type custom value...",
     "barcodeAutoLinked": "Auto-generated from \"{field}\"",
+    "fieldAutoLinked": "Uses value from \"{field}\"",
     "previewTitle": "Live Preview",
     "blankPreviewLabel": "Blank template",
     "sideLabel": "Card Side",
@@ -72,7 +73,28 @@
     "preview": "Combined: {value}",
     "loading": "Loading Splashtag titles...",
     "noMatches": "No matching titles",
-    "showingSubset": "Showing {shown} of {total} — type to search..."
+    "showingSubset": "Showing {shown} of {total} — type to search...",
+    "fullWidthSpace": "Full-width space between prefix & suffix (　)"
+  },
+  "multiPart": {
+    "splitMode": "Split Inputs",
+    "customMode": "Custom Text",
+    "partDefaultLabel": "Part {index}",
+    "cardOutput": "Printed on card: {value}"
+  },
+  "quickInsert": {
+    "title": "Quick Insert (Full-width / JP)",
+    "fullWidthSpace": "Full-width space (　)",
+    "middleDot": "Middle dot / Nakaguro (・)",
+    "prolongedMark": "Prolonged sound mark (ー)",
+    "waveDash": "Wave dash (〜)",
+    "leftParen": "Full-width left parenthesis (（)",
+    "rightParen": "Full-width right parenthesis (）)",
+    "fullWidthPlus": "Full-width plus (＋)",
+    "convertFullWidth": "ABC→ＡＢＣ",
+    "convertFullWidthTooltip": "Convert selected text (or active text box) to full-width characters",
+    "copiedChar": "Copied {char}",
+    "focusHint": "Click inside a text box first"
   },
   "cropper": {
     "title": "Crop ID Photo",
@@ -86,15 +108,24 @@
     "modeLabel": "Export Content",
     "modeFilled": "Filled Card",
     "modeBlank": "Blank Template",
+    "presetLabel": "Export Preset",
+    "presetWeb": "Digital",
+    "presetPress": "Print",
+    "presetCustom": "Custom",
+    "resolutionLabel": "Resolution (PPI)",
+    "resolutionNative": "Native ({ppi} ppi)",
+    "bleedSummaryNone": "No bleed",
+    "bleedSummaryMm": "{mm} mm bleed",
     "bleedLabel": "Bleed Margin",
     "bleedHint": "Trim between 0 mm (finished size) and {max} mm (full template bleed).",
     "pdfLayoutLabel": "PDF Layout",
     "layoutCard": "Exact Card Size ({w} × {h} mm)",
     "layoutA4": "A4 Print Sheet (with crop marks)",
     "downloadPng": "Download PNG",
+    "choosePngSide": "Choose side to download",
     "downloadPdf": "Download PDF",
     "exporting": "Exporting...",
-    "multiSidePngHint": "Exports the currently selected side ({side}) as high-res PNG. PDF includes all sides."
+    "multiSidePngHint": "PNG exports the side you choose. PDF includes all sides."
   },
   "designer": {
     "title": "Template Designer",
@@ -252,12 +283,24 @@
     "letterSpacing": "Letter Spacing (px)",
     "multiline": "Multiline wrap",
     "randomPattern": "Random Pattern (# = digit, @ = A-Z)",
+    "multiPartCount": "Input Layout (Multi-Part Text)",
+    "multiPartSingle": "Single input (default)",
+    "multiPartTwo": "2 sub-inputs ({1}, {2})",
+    "multiPartThree": "3 sub-inputs ({1}, {2}, {3})",
+    "multiPartPattern": "Output Pattern ({1}, {2}, {3})",
+    "multiPartFullWidthPreset": "全角",
+    "partLabel": "Part {index} Label",
+    "multiPartFieldsHelp": "The labels below appear above each box in the editor form only (not printed on the card). Empty boxes automatically use Sample Preview Value as their placeholder.",
     "dateFormat": "Date Format",
     "fullWidthDate": "Full-width characters (全角)",
     "builtInPreset": "Built-in Preset",
     "noPresetOption": "None (use custom options below)",
     "salmonRunPreset": "Salmon Run Ranks (サーモンラン称号)",
     "customOptions": "Custom Options (one per line)",
+    "splashtagJoiner": "Prefix / Suffix Separator",
+    "joinerNone": "None",
+    "joinerHalfSpace": "Half-width space ( )",
+    "joinerFullSpace": "Full-width space (全角　)",
     "photoRadius": "Radius (px)",
     "photoFit": "Fit",
     "fitCover": "Cover",
@@ -290,7 +333,8 @@
     "physicalHeight": "Physical Height (mm)",
     "templateBleed": "Template Bleed (mm on each side — 0 for no bleed)",
     "templateId": "Template ID",
-    "templateIdHint": "Used as the folder and .zip filename when exporting (e.g. my-card-id)."
+    "templateIdHint": "Used as the folder and .zip filename when exporting (e.g. my-card-id).",
+    "sideDisplayName": "Side Label"
   },
   "common": {
     "localBrowserStorageTooltip": "Saved locally in this browser only — never uploaded to a server and won't appear on other browsers or devices."

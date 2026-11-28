@@ -40,6 +40,7 @@
     "customOption": "其他 / 自定义...",
     "customInputPlaceholder": "输入自定义内容...",
     "barcodeAutoLinked": "将自动根据“{field}”生成条形码",
+    "fieldAutoLinked": "沿用“{field}”的内容",
     "previewTitle": "实时预览",
     "blankPreviewLabel": "空白模板预览",
     "sideLabel": "证件正反面",
@@ -72,7 +73,28 @@
     "preview": "当前组合：{value}",
     "loading": "正在加载铭牌称号列表...",
     "noMatches": "没有匹配项",
-    "showingSubset": "已显示 {shown} / {total} 项 — 输入关键词搜索..."
+    "showingSubset": "已显示 {shown} / {total} 项 — 输入关键词搜索...",
+    "fullWidthSpace": "前半段与后半段之间添加全角空格（　）"
+  },
+  "multiPart": {
+    "splitMode": "分栏输入",
+    "customMode": "自由输入",
+    "partDefaultLabel": "第 {index} 项",
+    "cardOutput": "证件显示效果：{value}"
+  },
+  "quickInsert": {
+    "title": "快捷插入（全角 / 日文符号）",
+    "fullWidthSpace": "全角空格（　）",
+    "middleDot": "间隔号 / 中黑点（・）",
+    "prolongedMark": "片假名长音符（ー）",
+    "waveDash": "波浪号（〜）",
+    "leftParen": "全角左括号「（」",
+    "rightParen": "全角右括号「）」",
+    "fullWidthPlus": "全角加号（＋）",
+    "convertFullWidth": "ABC→ＡＢＣ",
+    "convertFullWidthTooltip": "将选中内容（或当前输入框文字）转换为全角字符",
+    "copiedChar": "已复制 {char}",
+    "focusHint": "请先点击任意文本输入框"
   },
   "cropper": {
     "title": "裁剪证件照片",
@@ -86,15 +108,24 @@
     "modeLabel": "导出内容",
     "modeFilled": "已填写证件",
     "modeBlank": "空白模板",
+    "presetLabel": "导出预设",
+    "presetWeb": "电子版",
+    "presetPress": "印刷",
+    "presetCustom": "自定义",
+    "resolutionLabel": "分辨率 (PPI)",
+    "resolutionNative": "原生 ({ppi} ppi)",
+    "bleedSummaryNone": "无出血",
+    "bleedSummaryMm": "{mm} mm 出血",
     "bleedLabel": "出血尺寸（Bleed）",
     "bleedHint": "可在 0 mm（成品尺寸）至 {max} mm（模板最大出血）之间裁切导出。",
     "pdfLayoutLabel": "PDF 排版",
     "layoutCard": "实际卡片尺寸 ({w} × {h} mm)",
     "layoutA4": "A4 打印排版（带裁切线）",
     "downloadPng": "下载 PNG",
+    "choosePngSide": "选择要下载的一面",
     "downloadPdf": "下载 PDF",
     "exporting": "正在导出...",
-    "multiSidePngHint": "PNG 将导出当前预览面（{side}）的高清图片；PDF 将自动包含全部正反面。"
+    "multiSidePngHint": "PNG 可选择导出正面或背面；PDF 将自动包含全部正反面。"
   },
   "designer": {
     "title": "模板设计器",
@@ -252,12 +283,24 @@
     "letterSpacing": "字间距 (px)",
     "multiline": "多行自动换行",
     "randomPattern": "随机生成规则 (# = 数字, @ = A-Z)",
+    "multiPartCount": "输入栏模式（多栏组合）",
+    "multiPartSingle": "单输入框（默认）",
+    "multiPartTwo": "2 个分栏 ({1}, {2})",
+    "multiPartThree": "3 个分栏 ({1}, {2}, {3})",
+    "multiPartPattern": "组合模板 ({1}, {2}, {3})",
+    "multiPartFullWidthPreset": "全角",
+    "partLabel": "第 {index} 栏标签",
+    "multiPartFieldsHelp": "以下标签仅显示在编辑表单的各输入框上方（不会印在卡片上）。空输入框会自动使用「示例预览值」作为占位提示。",
     "dateFormat": "日期格式",
     "fullWidthDate": "使用全角字符（全角）",
     "builtInPreset": "内置预设",
     "noPresetOption": "无（使用下方自定义选项）",
     "salmonRunPreset": "鲑鱼跑称号 (サーモンラン称号)",
     "customOptions": "自定义选项（每行一项）",
+    "splashtagJoiner": "前后半段分隔符",
+    "joinerNone": "无",
+    "joinerHalfSpace": "半角空格 ( )",
+    "joinerFullSpace": "全角空格（　）",
     "photoRadius": "圆角 (px)",
     "photoFit": "缩放模式",
     "fitCover": "裁切铺满 (Cover)",
@@ -290,7 +333,8 @@
     "physicalHeight": "成品高度 (mm)",
     "templateBleed": "模板出血宽度（每边 mm，0 表示无出血）",
     "templateId": "模板 ID",
-    "templateIdHint": "导出 .zip 时会用作压缩包文件名与文件夹名称（例如 my-card-id）。"
+    "templateIdHint": "导出 .zip 时会用作压缩包文件名与文件夹名称（例如 my-card-id）。",
+    "sideDisplayName": "该面名称"
   },
   "common": {
     "localBrowserStorageTooltip": "数据仅保存在当前浏览器本地，不会上传到服务器，也不会在其他浏览器或设备上显示。"

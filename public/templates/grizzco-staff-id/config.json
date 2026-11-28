@@ -71,12 +71,6 @@
             "zh-Hans": "姓名",
             "zh-Hant": "姓名"
           },
-          "placeholder": {
-            "en": "e.g. シャケ バイト",
-            "ja": "例: シャケ バイト",
-            "zh-Hans": "例：シャケ バイト",
-            "zh-Hant": "例：シャケ バイト"
-          },
           "x": 2371,
           "y": 960,
           "width": 1717,
@@ -133,7 +127,26 @@
           "verticalAlign": "middle",
           "sampleValue": "現場作業部　イクラ収集課",
           "letterSpacing": 12.06,
-          "multiline": false
+          "multiline": false,
+          "parts": [
+            {
+              "label": {
+                "en": "Department",
+                "ja": "部",
+                "zh-Hans": "部",
+                "zh-Hant": "部"
+              }
+            },
+            {
+              "label": {
+                "en": "Section",
+                "ja": "課",
+                "zh-Hans": "课",
+                "zh-Hant": "課"
+              }
+            }
+          ],
+          "partPattern": "{1}　{2}"
         },
         {
           "id": "salmonRank",
@@ -193,12 +206,6 @@
             "zh-Hans": "员工编号",
             "zh-Hant": "職員編號"
           },
-          "placeholder": {
-            "en": "e.g. GRZ-0777-SR",
-            "ja": "例: GRZ-0777-SR",
-            "zh-Hans": "例：GRZ-0777-SR",
-            "zh-Hant": "例：GRZ-0777-SR"
-          },
           "x": 1151,
           "y": 2121,
           "width": 2922,
@@ -219,10 +226,10 @@
     {
       "id": "back",
       "label": {
-        "en": "Side 2",
-        "ja": "面 2",
-        "zh-Hans": "第 2 面",
-        "zh-Hant": "第 2 面"
+        "en": "Back",
+        "ja": "裏面",
+        "zh-Hans": "背面",
+        "zh-Hant": "背面"
       },
       "background": "./back.png",
       "backgroundColor": "#f5f0e8",
@@ -230,6 +237,7 @@
         {
           "id": "employeeIdBack",
           "type": "text",
+          "sourceFieldId": "employeeId",
           "label": {
             "en": "Employee ID",
             "ja": "社員番号",

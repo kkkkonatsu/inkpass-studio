@@ -10,7 +10,7 @@ import {
 } from '@/engine/japanese-era'
 import { formatDateString } from '@/engine/text-layout'
 import { useI18n } from '@/i18n'
-import type { DateFieldConfig } from '@/templates/schema'
+import { getLocalizedText, type DateFieldConfig } from '@/templates/schema'
 
 interface DateEraFieldProps {
   field: DateFieldConfig
@@ -25,7 +25,7 @@ type DateInputMode = 'converter' | 'free'
  * Editing either side immediately syncs the other and previews the exact formatted output on the card.
  */
 export function DateEraField({ field, value, onChange }: DateEraFieldProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
 
   const normalizedIso = React.useMemo(() => {
     const fromEra = parseJapaneseEraString(value)
@@ -82,6 +82,12 @@ export function DateEraField({ field, value, onChange }: DateEraFieldProps) {
   }
 
   const formattedCardText = formatDateString(value, field.format, { fullWidth: field.fullWidth })
+  const sampleDatePlaceholder =
+    getLocalizedText(field.placeholder, locale) ||
+    (field.sampleValue
+      ? formatDateString(field.sampleValue, field.format, { fullWidth: field.fullWidth })
+      : '') ||
+    '例: 令和8年4月1日 / 2026.04.01'
   const eraFirst = field.calendar === 'japanese-era' || /G|E/.test(field.format ?? '')
 
   const westernBlock = (
@@ -173,7 +179,7 @@ export function DateEraField({ field, value, onChange }: DateEraFieldProps) {
         <Input
           type="text"
           value={value}
-          placeholder="例: 令和8年4月1日 / 2026.04.01"
+          placeholder={sampleDatePlaceholder}
           onChange={(e) => onChange(e.target.value)}
           className="w-full"
         />

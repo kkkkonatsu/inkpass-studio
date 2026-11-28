@@ -33,6 +33,7 @@ interface TemplateMetaPanelProps {
   extraFonts?: readonly BundledCardFont[]
   docs: TemplateDocs
   onUpdateTemplate: (patch: Partial<DocumentTemplateConfig>) => void
+  onUpdateSide: (sideId: string, patch: Partial<TemplateSide>) => void
   onUpdateDocs: (patch: Partial<TemplateDocs>) => void
   onAddSide: () => void
   onRemoveSide: (sideId: string) => void
@@ -100,6 +101,7 @@ export function TemplateMetaPanel({
   extraFonts = [],
   docs,
   onUpdateTemplate,
+  onUpdateSide,
   onUpdateDocs,
   onAddSide,
   onRemoveSide,
@@ -111,6 +113,7 @@ export function TemplateMetaPanel({
   onRemoveLocalFont,
 }: TemplateMetaPanelProps) {
   const { locale, t } = useI18n()
+  const [sideLocale, setSideLocale] = React.useState<Locale>(locale)
   const [metaLocale, setMetaLocale] = React.useState<Locale>(locale)
   const [selectedLicenseId, setSelectedLicenseId] = React.useState<string>(LICENSE_PRESETS[0].id)
   const bgStatus = useImageAvailability(template.id, activeSide.background, assetOverrides)
@@ -171,6 +174,47 @@ export function TemplateMetaPanel({
               </button>
             )}
           </div>
+        </div>
+
+        {/* Editable localized side label */}
+        <div className="space-y-2 border-t border-chaos-black/15 pt-3">
+          <div className="grid grid-cols-4 gap-1 rounded-md border-2 border-chaos-black/20 bg-chaos-black/5 p-1">
+            {META_LOCALES.map((item) => {
+              const active = sideLocale === item.code
+              const hasContent = Boolean(activeSide.label[item.code]?.trim())
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  onClick={() => setSideLocale(item.code)}
+                  className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded px-2 py-1 text-[11px] font-extrabold transition-colors ${
+                    active
+                      ? 'bg-chaos-black text-yellow'
+                      : 'text-chaos-black/75 hover:bg-white hover:text-chaos-black'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {hasContent && (
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${active ? 'bg-yellow' : 'bg-blue'}`}
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
+          <label className="block space-y-1 text-xs font-bold">
+            <span>{t('designerForm.sideDisplayName')}</span>
+            <Input
+              value={activeSide.label[sideLocale] ?? ''}
+              onChange={(e) =>
+                onUpdateSide(activeSide.id, {
+                  label: { ...activeSide.label, [sideLocale]: e.target.value },
+                })
+              }
+            />
+          </label>
         </div>
 
         {/* Background image */}

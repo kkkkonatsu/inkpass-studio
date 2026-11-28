@@ -40,6 +40,7 @@
     "customOption": "その他（自由入力）...",
     "customInputPlaceholder": "自由に入力...",
     "barcodeAutoLinked": "「{field}」から自動生成されます",
+    "fieldAutoLinked": "「{field}」と同じ値を使用",
     "previewTitle": "ライブプレビュー",
     "blankPreviewLabel": "白紙テンプレート",
     "sideLabel": "表示面",
@@ -72,7 +73,28 @@
     "preview": "組み合わせ: {value}",
     "loading": "二つ名リストを読み込み中...",
     "noMatches": "一致する項目がありません",
-    "showingSubset": "{total}件中 {shown}件を表示中 — 検索して絞り込み..."
+    "showingSubset": "{total}件中 {shown}件を表示中 — 検索して絞り込み...",
+    "fullWidthSpace": "前編と後編の間に全角スペースを入れる（　）"
+  },
+  "multiPart": {
+    "splitMode": "分割入力",
+    "customMode": "自由入力",
+    "partDefaultLabel": "項目 {index}",
+    "cardOutput": "カード表記: {value}"
+  },
+  "quickInsert": {
+    "title": "記号・全角クイック入力",
+    "fullWidthSpace": "全角スペース（　）",
+    "middleDot": "中黒（・）",
+    "prolongedMark": "長音符（ー）",
+    "waveDash": "波ダッシュ（〜）",
+    "leftParen": "全角括弧・左（",
+    "rightParen": "全角括弧・右）",
+    "fullWidthPlus": "全角プラス（＋）",
+    "convertFullWidth": "ABC→ＡＢＣ",
+    "convertFullWidthTooltip": "選択範囲または入力中の文字を全角に変換",
+    "copiedChar": "{char} をコピーしました",
+    "focusHint": "先に入力欄をクリックしてください"
   },
   "cropper": {
     "title": "証明写真をトリミング",
@@ -86,15 +108,24 @@
     "modeLabel": "書き出し内容",
     "modeFilled": "入力済みカード",
     "modeBlank": "白紙テンプレート",
+    "presetLabel": "書き出しプリセット",
+    "presetWeb": "デジタル",
+    "presetPress": "印刷",
+    "presetCustom": "カスタム",
+    "resolutionLabel": "解像度 (PPI)",
+    "resolutionNative": "原寸 ({ppi} ppi)",
+    "bleedSummaryNone": "裁ち落としなし",
+    "bleedSummaryMm": "裁ち落とし {mm} mm",
     "bleedLabel": "塗り足し（ブリード）",
     "bleedHint": "0 mm（仕上がり実寸）〜 {max} mm（テンプレート最大）の間で調整できます。",
     "pdfLayoutLabel": "PDFレイアウト",
     "layoutCard": "実寸カードサイズ ({w} × {h} mm)",
     "layoutA4": "A4印刷シート（トンボ付き）",
     "downloadPng": "PNGをダウンロード",
+    "choosePngSide": "ダウンロードする面を選択",
     "downloadPdf": "PDFをダウンロード",
     "exporting": "書き出し中...",
-    "multiSidePngHint": "PNGは現在表示中の面（{side}）を高解像度で出力します。PDFは全ページを含みます。"
+    "multiSidePngHint": "PNGは選択した面を書き出します。PDFはすべての面を含みます。"
   },
   "designer": {
     "title": "テンプレートデザイナー",
@@ -252,12 +283,24 @@
     "letterSpacing": "文字間隔 (px)",
     "multiline": "複数行折り返し",
     "randomPattern": "ランダム生成パターン (# = 数字, @ = A-Z)",
+    "multiPartCount": "入力欄の分割（複数入力）",
+    "multiPartSingle": "1欄（標準）",
+    "multiPartTwo": "2欄に分割 ({1}, {2})",
+    "multiPartThree": "3欄に分割 ({1}, {2}, {3})",
+    "multiPartPattern": "結合パターン ({1}, {2}, {3})",
+    "multiPartFullWidthPreset": "全角",
+    "partLabel": "項目 {index} ラベル",
+    "multiPartFieldsHelp": "以下のラベルはエディター入力欄の上部にのみ表示されます（カードには印字されません）。空欄時の入力例にはサンプルプレビュー値が自動で使われます。",
     "dateFormat": "日付フォーマット",
     "fullWidthDate": "全角文字で出力（全角）",
     "builtInPreset": "内蔵プリセット",
     "noPresetOption": "なし（下のカスタム選択肢を使用）",
     "salmonRunPreset": "サーモンラン称号",
     "customOptions": "カスタム選択肢（1行に1項目）",
+    "splashtagJoiner": "前編・後編の区切り文字",
+    "joinerNone": "なし",
+    "joinerHalfSpace": "半角スペース ( )",
+    "joinerFullSpace": "全角スペース（　）",
     "photoRadius": "角丸 (px)",
     "photoFit": "収め方",
     "fitCover": "枠を埋める (Cover)",
@@ -290,7 +333,8 @@
     "physicalHeight": "仕上がり高さ (mm)",
     "templateBleed": "塗り足し幅（各辺 mm・0で塗り足しなし）",
     "templateId": "テンプレートID",
-    "templateIdHint": "書き出し時のフォルダ名・.zipファイル名として使われます（例: my-card-id）。"
+    "templateIdHint": "書き出し時のフォルダ名・.zipファイル名として使われます（例: my-card-id）。",
+    "sideDisplayName": "面の表示名"
   },
   "common": {
     "localBrowserStorageTooltip": "データはこのブラウザ内にのみ保存されます。サーバーへは送信されず、別のブラウザや端末には表示されません。"

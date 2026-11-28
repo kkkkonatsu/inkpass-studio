@@ -51,10 +51,14 @@ describe('template registry (auto-discovered from public/templates/)', () => {
         }
 
         for (const field of side.fields) {
-          if (field.type === 'barcode' && field.sourceFieldId) {
+          if (field.sourceFieldId) {
+            expect(
+              field.sourceFieldId !== field.id,
+              `Field "${field.id}" cannot link to itself`
+            ).toBe(true)
             expect(
               allFieldIds.has(field.sourceFieldId),
-              `Barcode "${field.id}" references missing sourceFieldId "${field.sourceFieldId}"`
+              `Field "${field.id}" references missing sourceFieldId "${field.sourceFieldId}"`
             ).toBe(true)
           }
         }

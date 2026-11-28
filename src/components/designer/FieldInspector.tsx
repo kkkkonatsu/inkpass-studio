@@ -1,22 +1,27 @@
 import * as React from 'react'
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-react'
 import { Input } from 'splatoon-ui/input'
+import { getDefaultMultiPartPattern } from '@/engine/text-layout'
 import { BUNDLED_CARD_FONTS, type BundledCardFont } from '@/fonts'
-import { useI18n } from '@/i18n'
-import type {
-  BarcodeFieldConfig,
-  DateFieldConfig,
-  DocumentTemplateConfig,
-  FieldType,
-  PhotoFieldConfig,
-  SelectOrCustomFieldConfig,
-  SplashtagTitleFieldConfig,
-  TemplateField,
-  TemplateSide,
-  TextAlign,
-  TextFieldConfig,
-  TextStyleProps,
-  VerticalAlign,
+import { useI18n, type Locale } from '@/i18n'
+import {
+  getLinkableSourceFields,
+  getLocalizedText,
+  resolveFieldSource,
+  type BarcodeFieldConfig,
+  type DateFieldConfig,
+  type DocumentTemplateConfig,
+  type FieldType,
+  type PhotoFieldConfig,
+  type SelectOrCustomFieldConfig,
+  type SplashtagTitleFieldConfig,
+  type TemplateField,
+  type TemplateSide,
+  type TextAlign,
+  type TextFieldConfig,
+  type TextPartConfig,
+  type TextStyleProps,
+  type VerticalAlign,
 } from '@/templates/schema'
 
 interface FieldInspectorProps {
@@ -49,6 +54,27 @@ const DATE_FORMAT_PRESETS = [
   'YYYY年M月D日',
 ]
 
+const PART_LOCALES: Array<{ code: Locale; label: string }> = [
+  { code: 'en', label: 'EN' },
+  { code: 'ja', label: '日本語' },
+  { code: 'zh-Hans', label: '简中' },
+  { code: 'zh-Hant', label: '繁中' },
+]
+
+const TWO_PART_PATTERN_PRESETS: Array<{ value: string; label: string }> = [
+  { value: '{1}\u3000{2}', label: '{1}　{2}' },
+  { value: '{1} {2}', label: '{1} {2}' },
+  { value: '{1} / {2}', label: '{1} / {2}' },
+  { value: '{1}-{2}', label: '{1}-{2}' },
+]
+
+const THREE_PART_PATTERN_PRESETS: Array<{ value: string; label: string }> = [
+  { value: '{1}\u3000{2}\u3000{3}', label: '{1}　{2}　{3}' },
+  { value: '{1} {2} {3}', label: '{1} {2} {3}' },
+  { value: '{1} / {2} / {3}', label: '{1} / {2} / {3}' },
+  { value: '{1}-{2}-{3}', label: '{1}-{2}-{3}' },
+]
+
 function isTextLikeField(
   field: TemplateField
 ): field is
@@ -77,9 +103,10 @@ export function FieldInspector({
   onDeleteField,
   onMoveFieldOrder,
 }: FieldInspectorProps) {
-  const { t } = useI18n()
+  const { locale, t } = useI18n()
   const selectedField = side.fields.find((f) => f.id === selectedFieldId) ?? null
   const [idDraft, setIdDraft] = React.useState(selectedField?.id ?? '')
+  const [partLocale, setPartLocale] = React.useState<Locale>(locale)
   const skipNextIdCommitRef = React.useRef(false)
 
   React.useEffect(() => {
@@ -103,9 +130,26 @@ export function FieldInspector({
   const uploadedFontIds = new Set(extraFonts.map((font) => font.id))
   const siteFonts = BUNDLED_CARD_FONTS.filter((font) => !uploadedFontIds.has(font.id))
 
-  const allTextFieldIds = template.sides.flatMap((s) =>
-    s.fields.filter((f) => f.type === 'text').map((f) => f.id)
+  const allFieldsMap = React.useMemo(() => {
+    const map = new Map<string, TemplateField>()
+    for (const s of template.sides) {
+      for (const f of s.fields) map.set(f.id, f)
+    }
+    return map
+  }, [template.sides])
+
+  const resolvedSourceField = selectedField
+    ? resolveFieldSource(selectedField, allFieldsMap)
+    : null
+  const isLinked = Boolean(
+    selectedField?.sourceFieldId &&
+      resolvedSourceField &&
+      resolvedSourceField.id !== selectedField.id
   )
+
+  const linkableSourceOptions = selectedField
+    ? getLinkableSourceFields(template, selectedField)
+    : []
 
   const updatePatch = (patch: Partial<TemplateField>) => {
     if (!selectedField) return
@@ -249,8 +293,17 @@ export function FieldInspector({
             <label className="space-y-1 text-xs font-bold">
               <span>{t('designerForm.samplePreviewValue')}</span>
               <Input
-                value={selectedField.sampleValue ?? ''}
-                onChange={(e) => updatePatch({ sampleValue: e.target.value })}
+                value={
+                  isLinked
+                    ? (resolvedSourceField?.sampleValue ?? '')
+                    : (selectedField.sampleValue ?? '')
+                }
+                disabled={isLinked}
+                readOnly={isLinked}
+                className={isLinked ? 'cursor-not-allowed opacity-65' : undefined}
+                onChange={(e) => {
+                  if (!isLinked) updatePatch({ sampleValue: e.target.value })
+                }}
               />
             </label>
           </div>
@@ -293,6 +346,35 @@ export function FieldInspector({
               />
             </label>
           </div>
+
+          {/* Link value to another field */}
+          <label className="block space-y-1 text-xs font-bold">
+            <span>{t('designerForm.linkToField')}</span>
+            <select
+              value={selectedField.sourceFieldId ?? ''}
+              onChange={(e) =>
+                updatePatch({
+                  sourceFieldId: e.target.value || undefined,
+                })
+              }
+              className="h-10 w-full rounded border-2 border-chaos-black/25 bg-white px-2 text-xs font-bold"
+            >
+              <option value="">{t('designerForm.standaloneInput')}</option>
+              {linkableSourceOptions.map(({ field: candidate, side: candidateSide }) => {
+                const candidateLabel = getLocalizedText(candidate.label, locale)
+                const sideSuffix =
+                  template.sides.length > 1
+                    ? ` · ${getLocalizedText(candidateSide.label, locale)}`
+                    : ''
+                return (
+                  <option key={candidate.id} value={candidate.id}>
+                    {candidate.id}
+                    {candidateLabel ? ` (${candidateLabel}${sideSuffix})` : ''}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
 
           {/* Geometry */}
           <div className="grid grid-cols-5 gap-2">
@@ -532,19 +614,150 @@ export function FieldInspector({
           )}
 
           {/* Type-specific extras */}
-          {selectedField.type === 'text' && (
-            <label className="block space-y-1 text-xs font-bold">
-              <span>{t('designerForm.randomPattern')}</span>
-              <Input
-                value={selectedField.randomPattern ?? ''}
-                placeholder="e.g. AMA-2026-####"
-                onChange={(e) =>
-                  updatePatch({
-                    randomPattern: e.target.value || undefined,
-                  } as Partial<TextFieldConfig>)
-                }
-              />
-            </label>
+          {selectedField.type === 'text' && !isLinked && (
+            <div className="space-y-3 border-t border-chaos-black/15 pt-3">
+              <label className="block space-y-1 text-xs font-bold">
+                <span>{t('designerForm.randomPattern')}</span>
+                <Input
+                  value={selectedField.randomPattern ?? ''}
+                  placeholder="e.g. AMA-2026-####"
+                  onChange={(e) =>
+                    updatePatch({
+                      randomPattern: e.target.value || undefined,
+                    } as Partial<TextFieldConfig>)
+                  }
+                />
+              </label>
+
+              <div className="space-y-2.5 border-t border-chaos-black/15 pt-3">
+                <label className="block space-y-1 text-xs font-bold">
+                  <span>{t('designerForm.multiPartCount')}</span>
+                  <select
+                    value={
+                      selectedField.parts && selectedField.parts.length >= 2
+                        ? String(Math.min(3, selectedField.parts.length))
+                        : '1'
+                    }
+                    onChange={(e) => {
+                      const nextCount = Number(e.target.value)
+                      if (nextCount < 2) {
+                        updatePatch({
+                          parts: undefined,
+                          partPattern: undefined,
+                        } as Partial<TextFieldConfig>)
+                        return
+                      }
+                      const existing = selectedField.parts ?? []
+                      const nextParts: TextPartConfig[] = Array.from(
+                        { length: nextCount },
+                        (_, idx) => existing[idx] ?? {}
+                      )
+                      const nextPattern =
+                        selectedField.partPattern &&
+                        (nextCount === 2 || selectedField.partPattern.includes('{3}'))
+                          ? selectedField.partPattern
+                          : getDefaultMultiPartPattern(nextCount)
+                      updatePatch({
+                        parts: nextParts,
+                        partPattern: nextPattern,
+                      } as Partial<TextFieldConfig>)
+                    }}
+                    className="h-10 w-full rounded border-2 border-chaos-black/25 bg-white px-2 text-xs font-bold"
+                  >
+                    <option value="1">{t('designerForm.multiPartSingle')}</option>
+                    <option value="2">{t('designerForm.multiPartTwo')}</option>
+                    <option value="3">{t('designerForm.multiPartThree')}</option>
+                  </select>
+                </label>
+
+                {selectedField.parts && selectedField.parts.length >= 2 && (
+                  <div className="space-y-2.5 rounded-md border border-chaos-black/15 bg-chaos-black/[0.03] p-2.5">
+                    <label className="block space-y-1 text-xs font-bold">
+                      <span>{t('designerForm.multiPartPattern')}</span>
+                      <Input
+                        value={
+                          selectedField.partPattern ??
+                          getDefaultMultiPartPattern(selectedField.parts.length)
+                        }
+                        className="font-mono"
+                        onChange={(e) =>
+                          updatePatch({
+                            partPattern: e.target.value,
+                          } as Partial<TextFieldConfig>)
+                        }
+                      />
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(selectedField.parts.length >= 3
+                        ? THREE_PART_PATTERN_PRESETS
+                        : TWO_PART_PATTERN_PRESETS
+                      ).map((preset, idx) => (
+                        <button
+                          key={preset.value}
+                          type="button"
+                          onClick={() =>
+                            updatePatch({
+                              partPattern: preset.value,
+                            } as Partial<TextFieldConfig>)
+                          }
+                          className="cursor-pointer rounded border border-chaos-black/30 bg-white px-2 py-0.5 font-mono text-[11px] font-bold hover:bg-yellow"
+                        >
+                          {preset.label}
+                          {idx === 0 ? ` (${t('designerForm.multiPartFullWidthPreset')})` : ''}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-1 rounded border border-chaos-black/15 bg-white p-0.5">
+                      {PART_LOCALES.map((item) => {
+                        const active = partLocale === item.code
+                        return (
+                          <button
+                            key={item.code}
+                            type="button"
+                            onClick={() => setPartLocale(item.code)}
+                            className={`cursor-pointer rounded px-1.5 py-0.5 text-[10px] font-extrabold transition-colors ${
+                              active
+                                ? 'bg-chaos-black text-yellow'
+                                : 'text-chaos-black/70 hover:bg-chaos-black/5'
+                            }`}
+                          >
+                            {item.label}
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    <p className="text-[11px] leading-snug text-chaos-black/65">
+                      {t('designerForm.multiPartFieldsHelp')}
+                    </p>
+
+                    <div
+                      className={`grid gap-1.5 ${
+                        selectedField.parts.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'
+                      }`}
+                    >
+                      {selectedField.parts.slice(0, 3).map((part, idx) => (
+                        <label key={idx} className="space-y-0.5 text-[11px] font-bold">
+                          <span>{t('designerForm.partLabel', { index: idx + 1 })}</span>
+                          <Input
+                            value={part.label?.[partLocale] ?? ''}
+                            onChange={(e) => {
+                              const nextParts = selectedField.parts!.map((p, i) =>
+                                i === idx
+                                  ? { ...p, label: { ...(p.label ?? {}), [partLocale]: e.target.value } }
+                                  : p
+                              )
+                              updatePatch({ parts: nextParts } as Partial<TextFieldConfig>)
+                            }}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           )}
 
           {selectedField.type === 'date' && (
@@ -590,7 +803,7 @@ export function FieldInspector({
             </div>
           )}
 
-          {selectedField.type === 'select-or-custom' && (
+          {selectedField.type === 'select-or-custom' && !isLinked && (
             <div className="space-y-2 border-t border-chaos-black/15 pt-3">
               <label className="block space-y-1 text-xs font-bold">
                 <span>{t('designerForm.builtInPreset')}</span>
@@ -627,6 +840,27 @@ export function FieldInspector({
                   />
                 </label>
               )}
+            </div>
+          )}
+
+          {selectedField.type === 'splashtag-title' && !isLinked && (
+            <div className="space-y-2 border-t border-chaos-black/15 pt-3">
+              <label className="block space-y-1 text-xs font-bold">
+                <span>{t('designerForm.splashtagJoiner')}</span>
+                <select
+                  value={selectedField.joiner ?? ''}
+                  onChange={(e) =>
+                    updatePatch({
+                      joiner: e.target.value,
+                    } as Partial<SplashtagTitleFieldConfig>)
+                  }
+                  className="h-10 w-full rounded border-2 border-chaos-black/25 bg-white px-2 text-xs font-bold"
+                >
+                  <option value="">{t('designerForm.joinerNone')}</option>
+                  <option value=" ">{t('designerForm.joinerHalfSpace')}</option>
+                  <option value={'\u3000'}>{t('designerForm.joinerFullSpace')}</option>
+                </select>
+              </label>
             </div>
           )}
 
@@ -675,43 +909,22 @@ export function FieldInspector({
 
           {selectedField.type === 'barcode' && (
             <div className="space-y-2 border-t border-chaos-black/15 pt-3">
-              <div className="grid grid-cols-2 gap-2">
-                <label className="space-y-1 text-xs font-bold">
-                  <span>{t('designerForm.barcodeFormat')}</span>
-                  <select
-                    value={selectedField.format ?? 'CODE128'}
-                    onChange={(e) =>
-                      updatePatch({
-                        format: e.target.value as BarcodeFieldConfig['format'],
-                      } as Partial<BarcodeFieldConfig>)
-                    }
-                    className="h-10 w-full rounded border-2 border-chaos-black/25 bg-white px-2 text-xs font-bold"
-                  >
-                    <option value="CODE128">CODE128</option>
-                    <option value="CODE39">CODE39</option>
-                    <option value="EAN13">EAN13</option>
-                  </select>
-                </label>
-                <label className="space-y-1 text-xs font-bold">
-                  <span>{t('designerForm.linkToField')}</span>
-                  <select
-                    value={selectedField.sourceFieldId ?? ''}
-                    onChange={(e) =>
-                      updatePatch({
-                        sourceFieldId: e.target.value || undefined,
-                      } as Partial<BarcodeFieldConfig>)
-                    }
-                    className="h-10 w-full rounded border-2 border-chaos-black/25 bg-white px-2 text-xs font-bold"
-                  >
-                    <option value="">{t('designerForm.standaloneInput')}</option>
-                    {allTextFieldIds.map((fid) => (
-                      <option key={fid} value={fid}>
-                        {fid}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
+              <label className="block space-y-1 text-xs font-bold">
+                <span>{t('designerForm.barcodeFormat')}</span>
+                <select
+                  value={selectedField.format ?? 'CODE128'}
+                  onChange={(e) =>
+                    updatePatch({
+                      format: e.target.value as BarcodeFieldConfig['format'],
+                    } as Partial<BarcodeFieldConfig>)
+                  }
+                  className="h-10 w-full rounded border-2 border-chaos-black/25 bg-white px-2 text-xs font-bold"
+                >
+                  <option value="CODE128">CODE128</option>
+                  <option value="CODE39">CODE39</option>
+                  <option value="EAN13">EAN13</option>
+                </select>
+              </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="space-y-1 text-xs font-bold">
                   <span>{t('designerForm.lineColor')}</span>

@@ -7,8 +7,15 @@ import { renderSideToCanvas } from '@/engine/canvas-renderer'
 import {
   canvasToPngBlob,
   canvasToPngBytes,
+  computeExportResolution,
   createCardPdfBytes,
   downloadBlob,
+  EXPORT_MAX_PPI,
+  EXPORT_MIN_PPI,
+  EXPORT_PRESS_PPI,
+  EXPORT_WEB_PPI,
+  type ExportPresetId,
+  type ExportResolutionSpec,
   type PdfLayoutMode,
 } from '@/engine/exporter'
 import { registerUploadedFont } from '@/engine/font-loader'
@@ -64,7 +71,15 @@ export function ExportPanel({
   extraFonts,
 }: ExportPanelProps) {
   const { locale, t } = useI18n()
+  const [exportPreset, setExportPreset] = React.useState<ExportPresetId>('web')
+  const [resolutionSpec, setResolutionSpec] = React.useState<ExportResolutionSpec>({
+    kind: 'ppi',
+    ppi: EXPORT_WEB_PPI,
+  })
+  const [ppiDraft, setPpiDraft] = React.useState<string>(String(EXPORT_WEB_PPI))
   const [pdfLayout, setPdfLayout] = React.useState<PdfLayoutMode>('card')
+  const [pngPickerOpen, setPngPickerOpen] = React.useState(false)
+  const [exportingSideId, setExportingSideId] = React.useState<string | null>(null)
   const [isExporting, setIsExporting] = React.useState(false)
   const [fontError, setFontError] = React.useState<string | null>(null)
 
@@ -80,6 +95,49 @@ export function ExportPanel({
       ),
     [template.canvasSize, template.physicalSizeMm, maxBleedMm, exportBleedMm]
   )
+  const resolutionMetrics = React.useMemo(
+    () => computeExportResolution(bleedInfo, resolutionSpec),
+    [bleedInfo, resolutionSpec]
+  )
+
+  React.useEffect(() => {
+    setExportPreset('web')
+    setResolutionSpec({ kind: 'ppi', ppi: EXPORT_WEB_PPI })
+    setPpiDraft(String(EXPORT_WEB_PPI))
+    setPdfLayout('card')
+    setPngPickerOpen(false)
+  }, [template.id])
+
+  const handleSelectPreset = (next: ExportPresetId) => {
+    setExportPreset(next)
+    if (next === 'web') {
+      setResolutionSpec({ kind: 'ppi', ppi: EXPORT_WEB_PPI })
+      setPpiDraft(String(EXPORT_WEB_PPI))
+      setPdfLayout('card')
+      onExportBleedMmChange(0)
+    } else if (next === 'press') {
+      setResolutionSpec({ kind: 'ppi', ppi: EXPORT_PRESS_PPI })
+      setPpiDraft(String(EXPORT_PRESS_PPI))
+      onExportBleedMmChange(maxBleedMm)
+    } else {
+      setPpiDraft(String(resolutionMetrics.effectivePpi))
+    }
+  }
+
+  const handleSelectQuickResolution = (spec: ExportResolutionSpec) => {
+    setResolutionSpec(spec)
+    const nextMetrics = computeExportResolution(bleedInfo, spec)
+    setPpiDraft(String(nextMetrics.effectivePpi))
+  }
+
+  const commitPpiDraft = () => {
+    const parsed = Number(ppiDraft)
+    const clamped = Number.isFinite(parsed)
+      ? Math.max(EXPORT_MIN_PPI, Math.min(EXPORT_MAX_PPI, Math.round(parsed)))
+      : EXPORT_WEB_PPI
+    setResolutionSpec({ kind: 'ppi', ppi: clamped })
+    setPpiDraft(String(clamped))
+  }
 
   const templateDefaultBundledFont = findBundledFont(template.defaultFontId, extraFonts)
   const templateDefaultLabel = templateDefaultBundledFont
@@ -122,12 +180,13 @@ export function ExportPanel({
     }
   }
 
-  const handleDownloadPng = async () => {
+  const handleDownloadPng = async (targetSide: TemplateSide) => {
     setIsExporting(true)
+    setExportingSideId(targetSide.id)
     try {
-      const canvas = await renderSideToCanvas(template, activeSide, values, {
+      const canvas = await renderSideToCanvas(template, targetSide, values, {
         mode: exportMode,
-        scale: 2,
+        scale: resolutionMetrics.scale,
         exportBleedMm: bleedInfo.exportBleedMm,
         fontFamilyOverride: selectedFont?.family,
         assetOverrides,
@@ -135,10 +194,11 @@ export function ExportPanel({
       })
       const blob = await canvasToPngBlob(canvas)
       const suffix = exportMode === 'blank' ? '-blank' : ''
-      const sidePart = template.sides.length > 1 ? `-${activeSide.id}` : ''
+      const sidePart = template.sides.length > 1 ? `-${targetSide.id}` : ''
       downloadBlob(blob, `${template.id}${sidePart}${suffix}.png`)
     } finally {
       setIsExporting(false)
+      setExportingSideId(null)
     }
   }
 
@@ -149,7 +209,7 @@ export function ExportPanel({
       for (const side of template.sides) {
         const canvas = await renderSideToCanvas(template, side, values, {
           mode: exportMode,
-          scale: 2,
+          scale: resolutionMetrics.scale,
           exportBleedMm: bleedInfo.exportBleedMm,
           fontFamilyOverride: selectedFont?.family,
           assetOverrides,
@@ -281,8 +341,129 @@ export function ExportPanel({
         </div>
       </div>
 
-      {/* Bleed selector (shown only when the template defines bleedMm > 0) */}
-      {maxBleedMm > 0 && (
+      {/* Export Preset (InDesign-style Web / Press Quality / Custom) */}
+      <div className="space-y-2.5">
+        <div className="text-xs font-extrabold tracking-wide text-chaos-black/70 uppercase">
+          {t('export.presetLabel')}
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {(
+            [
+              { id: 'web', labelKey: 'export.presetWeb' },
+              { id: 'press', labelKey: 'export.presetPress' },
+              { id: 'custom', labelKey: 'export.presetCustom' },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSelectPreset(item.id)}
+              className={`cursor-pointer rounded-md border-2 border-chaos-black px-2 py-2 text-xs font-extrabold transition-colors ${
+                exportPreset === item.id
+                  ? 'bg-chaos-black text-yellow'
+                  : 'bg-white text-chaos-black hover:bg-yellow/40'
+              }`}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
+
+        {/* Live output spec summary */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-chaos-black/15 bg-white/75 px-2.5 py-1.5 font-mono text-[11px] font-bold text-chaos-black/75">
+          <span>
+            {resolutionMetrics.widthPx} × {resolutionMetrics.heightPx} px ·{' '}
+            {resolutionMetrics.effectivePpi} ppi
+          </span>
+          <span className={bleedInfo.exportBleedMm > 0 ? 'text-blue' : 'text-chaos-black/55'}>
+            {bleedInfo.exportBleedMm > 0
+              ? t('export.bleedSummaryMm', { mm: bleedInfo.exportBleedMm })
+              : t('export.bleedSummaryNone')}
+          </span>
+        </div>
+      </div>
+
+      {/* Custom resolution (PPI) controls */}
+      {exportPreset === 'custom' && (
+        <div className="space-y-2 rounded-lg border-2 border-chaos-black/15 bg-white/80 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold tracking-wide text-chaos-black/75 uppercase">
+              {t('export.resolutionLabel')}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={EXPORT_MIN_PPI}
+                max={EXPORT_MAX_PPI}
+                step={1}
+                aria-label={t('export.resolutionLabel')}
+                value={ppiDraft}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  setPpiDraft(raw)
+                  const parsed = Number(raw)
+                  if (
+                    raw.trim() !== '' &&
+                    Number.isFinite(parsed) &&
+                    parsed >= EXPORT_MIN_PPI &&
+                    parsed <= EXPORT_MAX_PPI
+                  ) {
+                    setResolutionSpec({ kind: 'ppi', ppi: Math.round(parsed) })
+                  }
+                }}
+                onBlur={commitPpiDraft}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    commitPpiDraft()
+                    e.currentTarget.blur()
+                  }
+                }}
+                className="w-20 rounded border-2 border-chaos-black/25 bg-white px-2 py-1 text-right font-mono text-xs font-bold"
+              />
+              <span className="font-mono text-[11px] font-bold text-chaos-black/65">ppi</span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleSelectQuickResolution({ kind: 'ppi', ppi: EXPORT_WEB_PPI })}
+              className={`cursor-pointer rounded border px-2 py-0.5 font-mono text-[11px] font-bold transition-colors ${
+                resolutionSpec.kind === 'ppi' && resolutionSpec.ppi === EXPORT_WEB_PPI
+                  ? 'border-chaos-black bg-chaos-black text-yellow'
+                  : 'border-chaos-black/25 bg-white text-chaos-black hover:bg-yellow'
+              }`}
+            >
+              300 ppi
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectQuickResolution({ kind: 'ppi', ppi: EXPORT_PRESS_PPI })}
+              className={`cursor-pointer rounded border px-2 py-0.5 font-mono text-[11px] font-bold transition-colors ${
+                resolutionSpec.kind === 'ppi' && resolutionSpec.ppi === EXPORT_PRESS_PPI
+                  ? 'border-chaos-black bg-chaos-black text-yellow'
+                  : 'border-chaos-black/25 bg-white text-chaos-black hover:bg-yellow'
+              }`}
+            >
+              600 ppi
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectQuickResolution({ kind: 'native' })}
+              className={`cursor-pointer rounded border px-2 py-0.5 font-mono text-[11px] font-bold transition-colors ${
+                resolutionSpec.kind === 'native'
+                  ? 'border-chaos-black bg-chaos-black text-yellow'
+                  : 'border-chaos-black/25 bg-white text-chaos-black hover:bg-yellow'
+              }`}
+            >
+              {t('export.resolutionNative', { ppi: resolutionMetrics.nativePpi })}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Bleed selector (shown in Custom mode when template defines bleedMm > 0) */}
+      {exportPreset === 'custom' && maxBleedMm > 0 && (
         <div className="space-y-2 rounded-lg border-2 border-chaos-black/15 bg-white/80 p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-extrabold tracking-wide text-chaos-black/75 uppercase">
@@ -327,14 +508,14 @@ export function ExportPanel({
               <button
                 type="button"
                 onClick={() => onExportBleedMmChange(0)}
-                className="rounded border border-chaos-black/25 bg-white px-2 py-0.5 text-[11px] font-bold hover:bg-yellow"
+                className="cursor-pointer rounded border border-chaos-black/25 bg-white px-2 py-0.5 text-[11px] font-bold hover:bg-yellow"
               >
                 0 mm
               </button>
               <button
                 type="button"
                 onClick={() => onExportBleedMmChange(maxBleedMm)}
-                className="rounded border border-chaos-black/25 bg-white px-2 py-0.5 text-[11px] font-bold hover:bg-yellow"
+                className="cursor-pointer rounded border border-chaos-black/25 bg-white px-2 py-0.5 text-[11px] font-bold hover:bg-yellow"
               >
                 {maxBleedMm} mm
               </button>
@@ -343,39 +524,41 @@ export function ExportPanel({
         </div>
       )}
 
-      {/* PDF layout mode */}
-      <div className="space-y-2">
-        <div className="text-xs font-extrabold tracking-wide text-chaos-black/70 uppercase">
-          {t('export.pdfLayoutLabel')}
+      {/* PDF layout mode (shown for Press Quality and Custom) */}
+      {exportPreset !== 'web' && (
+        <div className="space-y-2">
+          <div className="text-xs font-extrabold tracking-wide text-chaos-black/70 uppercase">
+            {t('export.pdfLayoutLabel')}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={() => setPdfLayout('card')}
+              className={`cursor-pointer rounded-md border-2 border-chaos-black px-3 py-2 text-xs font-extrabold transition-colors ${
+                pdfLayout === 'card'
+                  ? 'bg-blue text-white'
+                  : 'bg-white text-chaos-black hover:bg-blue/10'
+              }`}
+            >
+              {t('export.layoutCard', {
+                w: bleedInfo.exportSizeMm.width,
+                h: bleedInfo.exportSizeMm.height,
+              })}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPdfLayout('a4-sheet')}
+              className={`cursor-pointer rounded-md border-2 border-chaos-black px-3 py-2 text-xs font-extrabold transition-colors ${
+                pdfLayout === 'a4-sheet'
+                  ? 'bg-blue text-white'
+                  : 'bg-white text-chaos-black hover:bg-blue/10'
+              }`}
+            >
+              {t('export.layoutA4')}
+            </button>
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => setPdfLayout('card')}
-            className={`rounded-md border-2 border-chaos-black px-3 py-2 text-xs font-extrabold transition-colors ${
-              pdfLayout === 'card'
-                ? 'bg-blue text-white'
-                : 'bg-white text-chaos-black hover:bg-blue/10'
-            }`}
-          >
-            {t('export.layoutCard', {
-              w: bleedInfo.exportSizeMm.width,
-              h: bleedInfo.exportSizeMm.height,
-            })}
-          </button>
-          <button
-            type="button"
-            onClick={() => setPdfLayout('a4-sheet')}
-            className={`rounded-md border-2 border-chaos-black px-3 py-2 text-xs font-extrabold transition-colors ${
-              pdfLayout === 'a4-sheet'
-                ? 'bg-blue text-white'
-                : 'bg-white text-chaos-black hover:bg-blue/10'
-            }`}
-          >
-            {t('export.layoutA4')}
-          </button>
-        </div>
-      </div>
+      )}
 
       {/* Action buttons */}
       <div className="flex flex-col gap-2.5 pt-1">
@@ -387,10 +570,49 @@ export function ExportPanel({
           className="w-full"
           leftIcon={<Download className="h-4 w-4" />}
           disabled={isExporting}
-          onClick={handleDownloadPng}
+          aria-expanded={template.sides.length > 1 ? pngPickerOpen : undefined}
+          onClick={() => {
+            if (template.sides.length > 1) {
+              setPngPickerOpen((prev) => !prev)
+            } else {
+              void handleDownloadPng(activeSide)
+            }
+          }}
         >
-          {isExporting ? t('export.exporting') : t('export.downloadPng')}
+          {isExporting && exportingSideId === null
+            ? t('export.exporting')
+            : t('export.downloadPng')}
         </Button>
+
+        {pngPickerOpen && template.sides.length > 1 && (
+          <div className="space-y-2 rounded-lg border-2 border-chaos-black bg-white p-2.5">
+            <div className="text-[11px] font-extrabold tracking-wide text-chaos-black/65 uppercase">
+              {t('export.choosePngSide')}
+            </div>
+            <div
+              className={`grid gap-2 ${
+                template.sides.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'
+              }`}
+            >
+              {template.sides.map((side) => (
+                <button
+                  key={side.id}
+                  type="button"
+                  disabled={isExporting}
+                  onClick={() => void handleDownloadPng(side)}
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border-2 border-chaos-black bg-yellow px-3 py-2 text-xs font-extrabold text-chaos-black shadow-[2px_2px_0px_#0d0d0d] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {exportingSideId === side.id
+                      ? t('export.exporting')
+                      : getLocalizedText(side.label, locale)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <Button
           type="button"
@@ -402,14 +624,12 @@ export function ExportPanel({
           disabled={isExporting}
           onClick={handleDownloadPdf}
         >
-          {isExporting ? t('export.exporting') : t('export.downloadPdf')}
+          {isExporting && exportingSideId === null ? t('export.exporting') : t('export.downloadPdf')}
         </Button>
       </div>
 
       {template.sides.length > 1 && (
-        <p className="text-xs text-chaos-black/65">
-          {t('export.multiSidePngHint', { side: getLocalizedText(activeSide.label, locale) })}
-        </p>
+        <p className="text-xs text-chaos-black/65">{t('export.multiSidePngHint')}</p>
       )}
     </div>
   )

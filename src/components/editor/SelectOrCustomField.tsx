@@ -3,7 +3,7 @@ import { Input } from 'splatoon-ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from 'splatoon-ui/select'
 import { useI18n } from '@/i18n'
 import { loadSalmonRunRanks } from '@/presets'
-import type { SelectOption, SelectOrCustomFieldConfig } from '@/templates/schema'
+import { getLocalizedText, type SelectOption, type SelectOrCustomFieldConfig } from '@/templates/schema'
 import { PresetOptionText } from './PresetOptionText'
 
 const CUSTOM_SENTINEL = '__splatoon_custom__'
@@ -95,7 +95,11 @@ export function SelectOrCustomField({ field, value, onChange }: SelectOrCustomFi
         <Input
           type="text"
           value={value}
-          placeholder={t('editor.customInputPlaceholder')}
+          placeholder={
+            getLocalizedText(field.placeholder, locale) ||
+            field.sampleValue ||
+            t('editor.customInputPlaceholder')
+          }
           onChange={(e) => onChange(e.target.value)}
           className="w-full"
         />

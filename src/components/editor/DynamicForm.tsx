@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Barcode, Dices, Trash2, Upload } from 'lucide-react'
+import { Barcode, Dices, Link2, Trash2, Upload } from 'lucide-react'
 import { Button } from 'splatoon-ui/button'
 import { Input } from 'splatoon-ui/input'
 import { Label } from 'splatoon-ui/label'
@@ -14,7 +14,9 @@ import {
   type TemplateSide,
 } from '@/templates/schema'
 import { DateEraField } from './DateEraField'
+import { MultiPartTextField } from './MultiPartTextField'
 import { PhotoCropModal } from './PhotoCropModal'
+import { QuickInsertBar } from './QuickInsertBar'
 import { SelectOrCustomField } from './SelectOrCustomField'
 import { SplashtagPicker } from './SplashtagPicker'
 
@@ -31,16 +33,22 @@ interface DynamicFormProps {
  */
 export function DynamicForm({ template, side, values, onChange }: DynamicFormProps) {
   const { locale, t } = useI18n()
+  const formContainerRef = React.useRef<HTMLDivElement | null>(null)
 
   const [cropTarget, setCropTarget] = React.useState<{
     field: PhotoFieldConfig
     rawSrc: string
   } | null>(null)
 
+  const hasTextInputs = React.useMemo(
+    () => side.fields.some((f) => f.type !== 'photo' && !f.sourceFieldId),
+    [side.fields]
+  )
+
   const allFieldsMap = React.useMemo(() => {
-    const map = new Map<string, TemplateField>()
+    const map = new Map<string, { field: TemplateField; side: TemplateSide }>()
     for (const s of template.sides) {
-      for (const f of s.fields) map.set(f.id, f)
+      for (const f of s.fields) map.set(f.id, { field: f, side: s })
     }
     return map
   }, [template])
@@ -57,28 +65,41 @@ export function DynamicForm({ template, side, values, onChange }: DynamicFormPro
   }
 
   return (
-    <div className="space-y-5">
+    <div ref={formContainerRef} className="space-y-5">
+      {hasTextInputs && <QuickInsertBar containerRef={formContainerRef} />}
+
       {side.fields.map((field) => {
         const label = getLocalizedText(field.label, locale) || field.id
-        const placeholder = getLocalizedText(field.placeholder, locale)
+        const placeholder = getLocalizedText(field.placeholder, locale) || field.sampleValue || ''
         const helpText = getLocalizedText(field.helpText, locale)
         const value = values[field.id] ?? ''
 
-        // Linked barcode fields automatically mirror another field (e.g. employeeId / studentId)
-        if (field.type === 'barcode' && field.sourceFieldId) {
-          const sourceField = allFieldsMap.get(field.sourceFieldId)
-          const sourceLabel = sourceField
-            ? getLocalizedText(sourceField.label, locale)
+        // Linked fields automatically mirror another field (e.g. Back ID & Barcode mirroring Front ID)
+        if (field.sourceFieldId) {
+          const sourceEntry = allFieldsMap.get(field.sourceFieldId)
+          const rawSourceLabel = sourceEntry
+            ? getLocalizedText(sourceEntry.field.label, locale) || sourceEntry.field.id
             : field.sourceFieldId
+          const sourceLabel =
+            sourceEntry && sourceEntry.side.id !== side.id
+              ? `${getLocalizedText(sourceEntry.side.label, locale)} · ${rawSourceLabel}`
+              : rawSourceLabel
 
           return (
             <div
               key={field.id}
               className="flex items-center gap-2 rounded-lg border border-dashed border-chaos-black/25 bg-white/60 px-3 py-2 text-xs font-semibold text-chaos-black/70"
             >
-              <Barcode className="h-4 w-4 shrink-0 text-blue" />
+              {field.type === 'barcode' ? (
+                <Barcode className="h-4 w-4 shrink-0 text-blue" />
+              ) : (
+                <Link2 className="h-4 w-4 shrink-0 text-blue" />
+              )}
               <span>
-                {label}: {t('editor.barcodeAutoLinked', { field: sourceLabel })}
+                {label}:{' '}
+                {t(field.type === 'barcode' ? 'editor.barcodeAutoLinked' : 'editor.fieldAutoLinked', {
+                  field: sourceLabel,
+                })}
               </span>
             </div>
           )
@@ -131,29 +152,38 @@ export function DynamicForm({ template, side, values, onChange }: DynamicFormPro
               </div>
             )}
 
-            {field.type === 'text' && (
-              <div className="flex items-center gap-2">
-                <Input
-                  id={`field-${field.id}`}
-                  type="text"
+            {field.type === 'text' &&
+              (field.parts && field.parts.length >= 2 ? (
+                <MultiPartTextField
+                  field={field}
                   value={value}
-                  placeholder={placeholder}
-                  onChange={(e) => onChange(field.id, e.target.value)}
-                  className="w-full"
+                  onChange={(next) => onChange(field.id, next)}
                 />
-                {field.randomPattern && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="yellow"
-                    leftIcon={<Dices className="h-4 w-4" />}
-                    onClick={() => onChange(field.id, generateRandomPattern(field.randomPattern!))}
-                  >
-                    {t('editor.randomize')}
-                  </Button>
-                )}
-              </div>
-            )}
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Input
+                    id={`field-${field.id}`}
+                    type="text"
+                    value={value}
+                    placeholder={placeholder}
+                    onChange={(e) => onChange(field.id, e.target.value)}
+                    className="w-full"
+                  />
+                  {field.randomPattern && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="yellow"
+                      leftIcon={<Dices className="h-4 w-4" />}
+                      onClick={() =>
+                        onChange(field.id, generateRandomPattern(field.randomPattern!))
+                      }
+                    >
+                      {t('editor.randomize')}
+                    </Button>
+                  )}
+                </div>
+              ))}
 
             {field.type === 'barcode' && !field.sourceFieldId && (
               <div className="flex items-center gap-2">

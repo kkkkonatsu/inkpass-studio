@@ -118,6 +118,8 @@ export interface BaseField {
   /** Sample value used when clicking "Fill Sample Data" or previewing in the Designer */
   sampleValue?: string
   defaultValue?: string
+  /** If set, mirrors the value of another compatible field (e.g. "employeeId" or "studentId") instead of showing a separate input */
+  sourceFieldId?: string
 }
 
 export interface TextStyleProps {
@@ -144,10 +146,21 @@ export interface TextStyleProps {
   suffix?: string
 }
 
+export interface TextPartConfig {
+  /** Localized sub-label displayed above this sub-input in the Card Editor */
+  label?: LocalizedText
+  /** Optional localized placeholder for this sub-input */
+  placeholder?: LocalizedText
+}
+
 export interface TextFieldConfig extends BaseField, TextStyleProps {
   type: 'text'
   /** Optional random generator pattern (e.g. "AMA-####-##"). Shows a dice button when set. */
   randomPattern?: string
+  /** Optional 2–3 sub-inputs combined into a single text string (e.g. Department + Section) */
+  parts?: TextPartConfig[]
+  /** Output pattern referencing `{1}`, `{2}`, `{3}` (defaults to `"{1}\u3000{2}"` / `"{1}\u3000{2}\u3000{3}"`) */
+  partPattern?: string
 }
 
 export interface DateFieldConfig extends BaseField, TextStyleProps {
@@ -196,8 +209,6 @@ export interface PhotoFieldConfig extends BaseField {
 export interface BarcodeFieldConfig extends BaseField {
   type: 'barcode'
   format?: 'CODE128' | 'CODE39' | 'EAN13'
-  /** If set, encodes the value of another field (e.g. "employeeId") instead of showing a separate input */
-  sourceFieldId?: string
   lineColor?: string
   backgroundColor?: string
   displayValue?: boolean
@@ -387,4 +398,83 @@ export function collectTemplateValues(
     }
   }
   return result
+}
+
+/**
+ * Follows `sourceFieldId` links safely (stopping if a cycle or missing target is encountered)
+ * and returns the terminal source field whose value should be mirrored.
+ */
+export function resolveFieldSource(
+  field: TemplateField,
+  fieldMap: ReadonlyMap<string, TemplateField>
+): TemplateField {
+  const visited = new Set<string>([field.id])
+  let current: TemplateField = field
+  while (current.sourceFieldId) {
+    if (visited.has(current.sourceFieldId)) break
+    const target = fieldMap.get(current.sourceFieldId)
+    if (!target) break
+    visited.add(target.id)
+    current = target
+  }
+  return current
+}
+
+/** Resolves a field's runtime value, following any `sourceFieldId` link chain safely. */
+export function resolveFieldValue(
+  field: TemplateField,
+  values: CardFieldValues,
+  fieldMap: ReadonlyMap<string, TemplateField>
+): string {
+  const source = resolveFieldSource(field, fieldMap)
+  return values[source.id] ?? ''
+}
+
+export interface LinkableSourceOption {
+  field: TemplateField
+  side: TemplateSide
+}
+
+/**
+ * Lists all fields across the template that `targetField` can safely link to via `sourceFieldId`.
+ * Filters out self-links, any target whose link chain would create a cycle, and incompatible
+ * photo <-> non-photo pairs.
+ */
+export function getLinkableSourceFields(
+  template: DocumentTemplateConfig,
+  targetField: TemplateField
+): LinkableSourceOption[] {
+  const fieldMap = new Map<string, TemplateField>()
+  for (const side of template.sides) {
+    for (const f of side.fields) fieldMap.set(f.id, f)
+  }
+
+  const targetIsPhoto = targetField.type === 'photo'
+  const options: LinkableSourceOption[] = []
+
+  for (const side of template.sides) {
+    for (const candidate of side.fields) {
+      if (candidate.id === targetField.id) continue
+      if ((candidate.type === 'photo') !== targetIsPhoto) continue
+
+      // Reject candidates whose own sourceFieldId chain leads back to targetField (prevents cycles)
+      const visited = new Set<string>([candidate.id])
+      let cursor: TemplateField | undefined = candidate
+      let createsCycle = false
+      while (cursor?.sourceFieldId) {
+        if (cursor.sourceFieldId === targetField.id) {
+          createsCycle = true
+          break
+        }
+        if (visited.has(cursor.sourceFieldId)) break
+        visited.add(cursor.sourceFieldId)
+        cursor = fieldMap.get(cursor.sourceFieldId)
+      }
+      if (!createsCycle) {
+        options.push({ field: candidate, side })
+      }
+    }
+  }
+
+  return options
 }

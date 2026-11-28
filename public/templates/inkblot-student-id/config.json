@@ -103,7 +103,26 @@
           "align": "left",
           "verticalAlign": "middle",
           "sampleValue": "美術学部　美術学科",
-          "letterSpacing": 13.5
+          "letterSpacing": 13.5,
+          "parts": [
+            {
+              "label": {
+                "en": "Faculty",
+                "ja": "学部",
+                "zh-Hans": "学院",
+                "zh-Hant": "學院"
+              }
+            },
+            {
+              "label": {
+                "en": "Department",
+                "ja": "学科",
+                "zh-Hans": "系",
+                "zh-Hant": "學系"
+              }
+            }
+          ],
+          "partPattern": "{1}　{2}"
         },
         {
           "id": "major",
@@ -191,9 +210,9 @@
           "align": "left",
           "verticalAlign": "middle",
           "presetId": "splashtag-titles",
-          "joiner": "",
+          "joiner": "　",
           "allowCustom": true,
-          "sampleValue": "踊る ギャングスター",
+          "sampleValue": "踊る　ギャングスター",
           "letterSpacing": 13.5
         },
         {
@@ -228,10 +247,10 @@
     {
       "id": "back",
       "label": {
-        "en": "Side 2",
-        "ja": "面 2",
-        "zh-Hans": "第 2 面",
-        "zh-Hant": "第 2 面"
+        "en": "Back",
+        "ja": "裏面",
+        "zh-Hans": "背面",
+        "zh-Hant": "背面"
       },
       "backgroundColor": "#f5f0e8",
       "fields": [
@@ -249,6 +268,7 @@
           "width": 1903,
           "height": 199,
           "format": "CODE128",
+          "sourceFieldId": "studentId",
           "lineColor": "#0d0d0d",
           "backgroundColor": "transparent",
           "displayValue": false,
@@ -257,8 +277,9 @@
         {
           "id": "studentIdBack",
           "type": "text",
+          "sourceFieldId": "studentId",
           "label": {
-            "en": "Text Field",
+            "en": "Student ID Number",
             "ja": "学籍番号",
             "zh-Hans": "学籍编号",
             "zh-Hant": "學籍編號"

@@ -82,6 +82,36 @@ export function pickRandomSplashtag(
 
 /**
  * Attempts to split an existing combined Japanese 二つ名 string back into matching catalog
+ * `{ adjective, subject, joiner }` entries, checking `preferredJoiner` first and then
+ * common space separators (full-width `　`, half-width ` `, or none).
+ */
+export function parseSplashtagValue(
+  value: string,
+  catalog: SplashtagCatalog,
+  preferredJoiner = ''
+): { adjective: string; subject: string; joiner: string } | null {
+  const trimmed = value.trim()
+  if (!trimmed) return null
+
+  const joinerCandidates = Array.from(new Set([preferredJoiner, '\u3000', ' ', '']))
+  const subjectSet = new Set(catalog.subjects.map((item) => item.value))
+
+  for (const candidateJoiner of joinerCandidates) {
+    for (const adjItem of catalog.adjectives) {
+      const prefix = `${adjItem.value}${candidateJoiner}`
+      if (trimmed.startsWith(prefix)) {
+        const rest = trimmed.slice(prefix.length)
+        if (subjectSet.has(rest)) {
+          return { adjective: adjItem.value, subject: rest, joiner: candidateJoiner }
+        }
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * Attempts to split an existing combined Japanese 二つ名 string back into matching catalog
  * `{ adjective, subject }` entries. Returns `null` if it's a custom free-text string.
  */
 export function splitSplashtagValue(
@@ -89,18 +119,6 @@ export function splitSplashtagValue(
   catalog: SplashtagCatalog,
   joiner = ''
 ): { adjective: string; subject: string } | null {
-  const trimmed = value.trim()
-  if (!trimmed) return null
-
-  const subjectSet = new Set(catalog.subjects.map((item) => item.value))
-  for (const adjItem of catalog.adjectives) {
-    const prefix = `${adjItem.value}${joiner}`
-    if (trimmed.startsWith(prefix)) {
-      const rest = trimmed.slice(prefix.length)
-      if (subjectSet.has(rest)) {
-        return { adjective: adjItem.value, subject: rest }
-      }
-    }
-  }
-  return null
+  const parsed = parseSplashtagValue(value, catalog, joiner)
+  return parsed ? { adjective: parsed.adjective, subject: parsed.subject } : null
 }

@@ -1,6 +1,66 @@
 import { PDFDocument, rgb } from 'pdf-lib'
+import type { BleedGeometry } from './bleed'
 
 export type PdfLayoutMode = 'card' | 'a4-sheet'
+export type ExportPresetId = 'web' | 'press' | 'custom'
+export type ExportResolutionSpec = { kind: 'ppi'; ppi: number } | { kind: 'native' }
+
+export const EXPORT_WEB_PPI = 300
+export const EXPORT_PRESS_PPI = 600
+export const EXPORT_MIN_PPI = 72
+export const EXPORT_MAX_PPI = 1200
+/** Safe canvas pixel area ceiling (stays cleanly under iOS Safari's ~16.7M px canvas limit). */
+export const EXPORT_MAX_CANVAS_PIXELS = 16_000_000
+
+export interface ExportResolutionMetrics {
+  /** Scale factor passed to `renderSideToCanvas(..., { scale })` */
+  scale: number
+  /** Final exported pixel dimensions */
+  widthPx: number
+  heightPx: number
+  /** Native resolution of the template artwork in pixels per inch */
+  nativePpi: number
+  /** Effective exported resolution in pixels per inch */
+  effectivePpi: number
+}
+
+/**
+ * Computes the canvas render scale and output pixel dimensions for a target PPI or native 1× export,
+ * clamping safely below mobile browser canvas area ceilings.
+ */
+export function computeExportResolution(
+  bleed: Pick<BleedGeometry, 'sourceWidth' | 'sourceHeight' | 'exportSizeMm'>,
+  spec: ExportResolutionSpec
+): ExportResolutionMetrics {
+  const safeWidthMm = Math.max(1, bleed.exportSizeMm.width)
+  const nativePpi = (bleed.sourceWidth * 25.4) / safeWidthMm
+
+  let rawScale = 1
+  if (spec.kind === 'ppi') {
+    const clampedPpi = Number.isFinite(spec.ppi)
+      ? Math.max(EXPORT_MIN_PPI, Math.min(EXPORT_MAX_PPI, spec.ppi))
+      : EXPORT_WEB_PPI
+    rawScale = nativePpi > 0 ? clampedPpi / nativePpi : 1
+  }
+
+  const rawArea = bleed.sourceWidth * rawScale * (bleed.sourceHeight * rawScale)
+  const scale =
+    rawArea > EXPORT_MAX_CANVAS_PIXELS
+      ? rawScale * Math.sqrt(EXPORT_MAX_CANVAS_PIXELS / rawArea)
+      : rawScale
+
+  const widthPx = Math.max(1, Math.round(bleed.sourceWidth * scale))
+  const heightPx = Math.max(1, Math.round(bleed.sourceHeight * scale))
+  const effectivePpi = Math.max(1, Math.round((widthPx * 25.4) / safeWidthMm))
+
+  return {
+    scale,
+    widthPx,
+    heightPx,
+    nativePpi: Math.max(1, Math.round(nativePpi)),
+    effectivePpi,
+  }
+}
 
 export interface PhysicalSizeMm {
   width: number

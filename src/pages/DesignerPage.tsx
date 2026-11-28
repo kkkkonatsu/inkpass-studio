@@ -792,7 +792,7 @@ export function DesignerPage({ initialTemplateId }: DesignerPageProps = {}) {
                 renamed = true
                 return { ...field, id: nextId }
               }
-              if (field.type === 'barcode' && field.sourceFieldId === oldId) {
+              if (field.sourceFieldId === oldId) {
                 return { ...field, sourceFieldId: nextId }
               }
               return field
@@ -896,11 +896,13 @@ export function DesignerPage({ initialTemplateId }: DesignerPageProps = {}) {
       pushHistory()
       setConfig((prev) => ({
         ...prev,
-        sides: prev.sides.map((side) =>
-          side.id === activeSide.id
-            ? { ...side, fields: side.fields.filter((f) => f.id !== fieldId) }
-            : side
-        ),
+        sides: prev.sides.map((side) => ({
+          ...side,
+          fields: (side.id === activeSide.id
+            ? side.fields.filter((f) => f.id !== fieldId)
+            : side.fields
+          ).map((f) => (f.sourceFieldId === fieldId ? { ...f, sourceFieldId: undefined } : f)),
+        })),
       }))
       setSelectedFieldId((prev) => (prev === fieldId ? null : prev))
       setIsDirty(true)
@@ -1052,18 +1054,23 @@ export function DesignerPage({ initialTemplateId }: DesignerPageProps = {}) {
   const addSide = () => {
     pushHistory()
     const nextIndex = config.sides.length + 1
-    const nextId =
-      nextIndex === 2 && !config.sides.some((s) => s.id === 'back')
-        ? 'back'
-        : `side-${nextIndex}`
+    const isBack = nextIndex === 2 && !config.sides.some((s) => s.id === 'back')
+    const nextId = isBack ? 'back' : `side-${nextIndex}`
     const newSide: TemplateSide = {
       id: nextId,
-      label: {
-        en: `Side ${nextIndex}`,
-        ja: `面 ${nextIndex}`,
-        'zh-Hans': `第 ${nextIndex} 面`,
-        'zh-Hant': `第 ${nextIndex} 面`,
-      },
+      label: isBack
+        ? {
+            en: 'Back',
+            ja: '裏面',
+            'zh-Hans': '背面',
+            'zh-Hant': '背面',
+          }
+        : {
+            en: `Side ${nextIndex}`,
+            ja: `面 ${nextIndex}`,
+            'zh-Hans': `第 ${nextIndex} 面`,
+            'zh-Hant': `第 ${nextIndex} 面`,
+          },
       backgroundColor: '#f5f0e8',
       fields: [],
     }
@@ -1860,6 +1867,7 @@ export function DesignerPage({ initialTemplateId }: DesignerPageProps = {}) {
                 extraFonts={extraFonts}
                 docs={docs}
                 onUpdateTemplate={updateTemplate}
+                onUpdateSide={updateSide}
                 onUpdateDocs={updateDocs}
                 onAddSide={addSide}
                 onRemoveSide={removeSide}

@@ -40,6 +40,7 @@
     "customOption": "其他 / 自訂...",
     "customInputPlaceholder": "輸入自訂內容...",
     "barcodeAutoLinked": "將自動依「{field}」產生條碼",
+    "fieldAutoLinked": "沿用「{field}」的內容",
     "previewTitle": "即時預覽",
     "blankPreviewLabel": "空白範本預覽",
     "sideLabel": "證件正反面",
@@ -72,7 +73,28 @@
     "preview": "目前組合：{value}",
     "loading": "正在載入名牌稱號清單...",
     "noMatches": "沒有符合項目",
-    "showingSubset": "已顯示 {shown} / {total} 項 — 輸入關鍵字搜尋..."
+    "showingSubset": "已顯示 {shown} / {total} 項 — 輸入關鍵字搜尋...",
+    "fullWidthSpace": "前半段與後半段之間加入全形空格（　）"
+  },
+  "multiPart": {
+    "splitMode": "分欄輸入",
+    "customMode": "自由輸入",
+    "partDefaultLabel": "第 {index} 項",
+    "cardOutput": "證件顯示效果：{value}"
+  },
+  "quickInsert": {
+    "title": "快捷插入（全形／日文符號）",
+    "fullWidthSpace": "全形空格（　）",
+    "middleDot": "間隔號／中黑點（・）",
+    "prolongedMark": "片假名長音符（ー）",
+    "waveDash": "波浪號（〜）",
+    "leftParen": "全形左括號「（」",
+    "rightParen": "全形右括號「）」",
+    "fullWidthPlus": "全形加號（＋）",
+    "convertFullWidth": "ABC→ＡＢＣ",
+    "convertFullWidthTooltip": "將選取內容（或目前輸入框文字）轉換為全形字元",
+    "copiedChar": "已複製 {char}",
+    "focusHint": "請先點擊任一文字輸入框"
   },
   "cropper": {
     "title": "裁切證件照片",
@@ -86,15 +108,24 @@
     "modeLabel": "匯出內容",
     "modeFilled": "已填寫證件",
     "modeBlank": "空白範本",
+    "presetLabel": "匯出預設",
+    "presetWeb": "數位",
+    "presetPress": "印刷",
+    "presetCustom": "自訂",
+    "resolutionLabel": "解析度 (PPI)",
+    "resolutionNative": "原生 ({ppi} ppi)",
+    "bleedSummaryNone": "無出血",
+    "bleedSummaryMm": "{mm} mm 出血",
     "bleedLabel": "出血尺寸（Bleed）",
     "bleedHint": "可在 0 mm（成品尺寸）至 {max} mm（範本最大出血）之間裁切匯出。",
     "pdfLayoutLabel": "PDF 版面",
     "layoutCard": "實際卡片尺寸 ({w} × {h} mm)",
     "layoutA4": "A4 列印版面（含裁切線）",
     "downloadPng": "下載 PNG",
+    "choosePngSide": "選擇要下載的一面",
     "downloadPdf": "下載 PDF",
     "exporting": "匯出中...",
-    "multiSidePngHint": "PNG 會匯出目前預覽面（{side}）的高畫質圖片；PDF 會自動包含所有正反面。"
+    "multiSidePngHint": "PNG 可選擇匯出正面或背面；PDF 會自動包含所有正反面。"
   },
   "designer": {
     "title": "範本設計器",
@@ -252,12 +283,24 @@
     "letterSpacing": "字距 (px)",
     "multiline": "多行自動換行",
     "randomPattern": "隨機產生規則 (# = 數字, @ = A-Z)",
+    "multiPartCount": "輸入欄模式（多欄組合）",
+    "multiPartSingle": "單輸入框（預設）",
+    "multiPartTwo": "2 個分欄 ({1}, {2})",
+    "multiPartThree": "3 個分欄 ({1}, {2}, {3})",
+    "multiPartPattern": "組合格式 ({1}, {2}, {3})",
+    "multiPartFullWidthPreset": "全形",
+    "partLabel": "第 {index} 欄標籤",
+    "multiPartFieldsHelp": "以下標籤僅顯示在編輯表單的各輸入框上方（不會印在卡片上）。空輸入框會自動使用「範例預覽值」作為輸入提示。",
     "dateFormat": "日期格式",
     "fullWidthDate": "使用全形字元（全角）",
     "builtInPreset": "內建預設",
     "noPresetOption": "無（使用下方自訂選項）",
     "salmonRunPreset": "鮭魚跑稱號 (サーモンラン称号)",
     "customOptions": "自訂選項（每行一項）",
+    "splashtagJoiner": "前後半段分隔符",
+    "joinerNone": "無",
+    "joinerHalfSpace": "半形空格 ( )",
+    "joinerFullSpace": "全形空格（　）",
     "photoRadius": "圓角 (px)",
     "photoFit": "縮放模式",
     "fitCover": "裁切填滿 (Cover)",
@@ -290,7 +333,8 @@
     "physicalHeight": "成品高度 (mm)",
     "templateBleed": "範本出血寬度（每邊 mm，0 代表無出血）",
     "templateId": "範本 ID",
-    "templateIdHint": "匯出 .zip 時會作為壓縮檔名稱與資料夾名稱（例如 my-card-id）。"
+    "templateIdHint": "匯出 .zip 時會作為壓縮檔名稱與資料夾名稱（例如 my-card-id）。",
+    "sideDisplayName": "該面名稱"
   },
   "common": {
     "localBrowserStorageTooltip": "資料僅儲存在目前瀏覽器本機，不會上傳至伺服器，也不會在其他瀏覽器或裝置上顯示。"

@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   collectTemplateValues,
+  getLinkableSourceFields,
   getLocalizedText,
+  resolveFieldValue,
   validateTemplateConfig,
   withBaseUrl,
   type DocumentTemplateConfig,
+  type TemplateField,
 } from './schema'
 
 const validSampleConfig: DocumentTemplateConfig = {
@@ -102,5 +105,50 @@ describe('template schema validation', () => {
     expect(withBaseUrl('blob:https://example.com/123', '/inkpass-studio/')).toBe(
       'blob:https://example.com/123'
     )
+  })
+
+  it('resolves linked field values across chains and guards against cycles', () => {
+    const template: DocumentTemplateConfig = {
+      ...validSampleConfig,
+      sides: [
+        {
+          id: 'front',
+          label: { en: 'Front' },
+          fields: [
+            { id: 'photo', type: 'photo', label: { en: 'Photo' }, x: 0, y: 0, width: 100, height: 100 },
+            { id: 'idFront', type: 'text', label: { en: 'ID' }, x: 0, y: 0, width: 100, height: 40, fontSize: 20, color: '#000' },
+          ],
+        },
+        {
+          id: 'back',
+          label: { en: 'Back' },
+          fields: [
+            { id: 'idBack', type: 'text', label: { en: 'ID Back' }, sourceFieldId: 'idFront', x: 0, y: 0, width: 100, height: 40, fontSize: 20, color: '#000' },
+            { id: 'barcode', type: 'barcode', label: { en: 'Barcode' }, sourceFieldId: 'idBack', x: 0, y: 0, width: 100, height: 40 },
+          ],
+        },
+      ],
+    }
+
+    const map = new Map<string, TemplateField>()
+    for (const s of template.sides) for (const f of s.fields) map.set(f.id, f)
+
+    const values = { idFront: 'SW-1234-5678-9012', idBack: 'STALE' }
+    expect(resolveFieldValue(map.get('idBack')!, values, map)).toBe('SW-1234-5678-9012')
+    expect(resolveFieldValue(map.get('barcode')!, values, map)).toBe('SW-1234-5678-9012')
+
+    // Linkable candidates for idFront must exclude self, idBack/barcode (would cycle), and photo (incompatible)
+    const linkableForFront = getLinkableSourceFields(template, map.get('idFront')!)
+    expect(linkableForFront).toEqual([])
+
+    // Linkable candidates for idBack include idFront (and exclude self, barcode which links to idBack, and photo)
+    const linkableForBack = getLinkableSourceFields(template, map.get('idBack')!)
+    expect(linkableForBack.map((item) => item.field.id)).toEqual(['idFront'])
+
+    // Cycle safety check
+    const cyclicA: TemplateField = { id: 'a', type: 'text', label: { en: 'A' }, sourceFieldId: 'b', x: 0, y: 0, width: 10, height: 10, fontSize: 12, color: '#000' }
+    const cyclicB: TemplateField = { id: 'b', type: 'text', label: { en: 'B' }, sourceFieldId: 'a', x: 0, y: 0, width: 10, height: 10, fontSize: 12, color: '#000' }
+    const cyclicMap = new Map<string, TemplateField>([['a', cyclicA], ['b', cyclicB]])
+    expect(resolveFieldValue(cyclicA, { a: 'valA', b: 'valB' }, cyclicMap)).toBe('valB')
   })
 })
