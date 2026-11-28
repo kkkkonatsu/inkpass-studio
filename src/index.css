@@ -1,10 +1,33 @@
 @import 'splatoon-ui/styles.css';
 
-/* Extend UI body font fallback for clean Japanese & Chinese (SC/TC) rendering */
+/*
+ * Scope UI CJK font fallbacks by active `<html lang="...">` so Japanese and Chinese
+ * never mix glyphs/weights across scripts (e.g. Hiragino Sans hijacking Chinese Hanzi).
+ */
 :root {
   --font-body:
-    'Montserrat', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
-    'PingFang SC', 'Noto Sans SC', 'PingFang TC', 'Noto Sans TC', sans-serif;
+    'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-heading: 'fooregular', var(--font-body);
+  --font-alt: var(--font-obviously-narrow), 'obviously-narrow', var(--font-body);
+}
+
+:root:lang(ja) {
+  --font-body:
+    'Montserrat', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo',
+    'Noto Sans JP', sans-serif;
+}
+
+:root:lang(zh-Hans) {
+  --font-body:
+    'Montserrat', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    'Source Han Sans SC', sans-serif;
+}
+
+:root:lang(zh-Hant) {
+  --font-body:
+    'Montserrat', 'PingFang TC', 'PingFang HK', 'Microsoft JhengHei', 'Noto Sans TC',
+    'Source Han Sans TC', sans-serif;
 }
 
 body {
