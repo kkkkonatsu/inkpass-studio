@@ -49,6 +49,22 @@ function buildLocalizedEntry(key, dicts) {
   return Object.keys(label).length > 0 ? { value: ja, label } : { value: ja }
 }
 
+function mergeEntryLabels(existing, incoming) {
+  if (!incoming.label) return
+  if (!existing.label) {
+    existing.label = { ...incoming.label }
+    return
+  }
+  for (const [locale, val] of Object.entries(incoming.label)) {
+    const prev = existing.label[locale]
+    if (!prev) {
+      existing.label[locale] = val
+    } else if (!prev.split(' / ').includes(val)) {
+      existing.label[locale] = `${prev} / ${val}`
+    }
+  }
+}
+
 async function main() {
   console.log('[sync-presets] Fetching Splatoon 3 language dictionaries from Leanny/splat3...')
   const loaded = {}
@@ -90,15 +106,39 @@ async function main() {
     adjectives.push(entry)
   }
 
-  const seenSubj = new Set()
+  const subjByValue = new Map()
   const subjects = []
-  // BynameSubject has `_0` (default) and `_1` (gendered alt in European languages); `_0` is canonical in JP/EN/ZH.
+  // BynameSubject has `_0` and `_1` paired/gendered variants:
+  // - Distinct Japanese `_1` values (e.g. ガール, クイーン, プリンセス) are added as their own entries.
+  // - Identical Japanese `_1` values, or `_1` keys present only in EN/ZH (e.g. カリスマ: 男神 / 女神),
+  //   merge their distinct localized labels onto the matching Japanese entry.
   for (const key of Object.keys(subjDicts.ja).sort()) {
-    if (key.endsWith('_1')) continue
     const entry = buildLocalizedEntry(key, subjDicts)
-    if (!entry || seenSubj.has(entry.value)) continue
-    seenSubj.add(entry.value)
-    subjects.push(entry)
+    if (!entry) continue
+
+    if (key.endsWith('_0')) {
+      const siblingKey = `${key.slice(0, -2)}_1`
+      if (!cleanGameString(subjDicts.ja[siblingKey])) {
+        const siblingLabel = {}
+        for (const locale of ['en', 'zh-Hans', 'zh-Hant']) {
+          const val = cleanGameString(subjDicts[locale][siblingKey])
+          if (val && val !== entry.value) {
+            siblingLabel[locale] = val
+          }
+        }
+        if (Object.keys(siblingLabel).length > 0) {
+          mergeEntryLabels(entry, { value: entry.value, label: siblingLabel })
+        }
+      }
+    }
+
+    const existing = subjByValue.get(entry.value)
+    if (existing) {
+      mergeEntryLabels(existing, entry)
+    } else {
+      subjByValue.set(entry.value, entry)
+      subjects.push(entry)
+    }
   }
 
   const ranksOutput = {

@@ -10117,11 +10117,27 @@
       }
     },
     {
+      "value": "プリンセス",
+      "label": {
+        "en": "Princess",
+        "zh-Hans": "公主",
+        "zh-Hant": "公主"
+      }
+    },
+    {
       "value": "ブラザーズ",
       "label": {
         "en": "Brother",
         "zh-Hans": "好哥儿们",
         "zh-Hant": "好哥兒們"
+      }
+    },
+    {
+      "value": "シスターズ",
+      "label": {
+        "en": "Sister",
+        "zh-Hans": "好姐妹",
+        "zh-Hant": "好姐妹"
       }
     },
     {
@@ -10133,9 +10149,25 @@
       }
     },
     {
+      "value": "シティガール",
+      "label": {
+        "en": "City Girl",
+        "zh-Hans": "城市女孩",
+        "zh-Hant": "城市女孩"
+      }
+    },
+    {
       "value": "新郎",
       "label": {
         "en": "Groom"
+      }
+    },
+    {
+      "value": "新婦",
+      "label": {
+        "en": "Bride",
+        "zh-Hans": "新娘",
+        "zh-Hant": "新娘"
       }
     },
     {
@@ -10147,9 +10179,25 @@
       }
     },
     {
+      "value": "クイーン",
+      "label": {
+        "en": "Queen",
+        "zh-Hans": "皇后",
+        "zh-Hant": "皇后"
+      }
+    },
+    {
       "value": "兄弟",
       "label": {
         "en": "Bro"
+      }
+    },
+    {
+      "value": "姉妹",
+      "label": {
+        "en": "Sis",
+        "zh-Hans": "姐妹",
+        "zh-Hant": "姐妹"
       }
     },
     {
@@ -11249,8 +11297,8 @@
       "value": "カリスマ",
       "label": {
         "en": "Extrovert",
-        "zh-Hans": "男神",
-        "zh-Hant": "男神"
+        "zh-Hans": "男神 / 女神",
+        "zh-Hant": "男神 / 女神"
       }
     },
     {
@@ -11953,8 +12001,8 @@
       "value": "後輩",
       "label": {
         "en": "Novice",
-        "zh-Hans": "学弟",
-        "zh-Hant": "學弟"
+        "zh-Hans": "学弟 / 学妹",
+        "zh-Hant": "學弟 / 學妹"
       }
     },
     {
@@ -12614,6 +12662,14 @@
       }
     },
     {
+      "value": "Bガール",
+      "label": {
+        "en": "B-Girl",
+        "zh-Hans": "B-girl",
+        "zh-Hant": "B-girl"
+      }
+    },
+    {
       "value": "スケーター",
       "label": {
         "en": "Skater",
@@ -12627,6 +12683,14 @@
         "en": "Duke",
         "zh-Hans": "大少爷",
         "zh-Hant": "大少爺"
+      }
+    },
+    {
+      "value": "おじょうさま",
+      "label": {
+        "en": "Duchess",
+        "zh-Hans": "大小姐",
+        "zh-Hant": "大小姐"
       }
     },
     {
@@ -13432,6 +13496,12 @@
       }
     },
     {
+      "value": "少女",
+      "label": {
+        "en": "Lass"
+      }
+    },
+    {
       "value": "ベース",
       "label": {
         "en": "Base",
@@ -13451,16 +13521,16 @@
       "value": "マッチョ",
       "label": {
         "en": "Macho",
-        "zh-Hans": "肌肉男",
-        "zh-Hant": "肌肉男"
+        "zh-Hans": "肌肉男 / 肌肉女",
+        "zh-Hant": "肌肉男 / 肌肉女"
       }
     },
     {
       "value": "イケメン",
       "label": {
         "en": "Cool Guy",
-        "zh-Hans": "帅哥",
-        "zh-Hant": "帥哥"
+        "zh-Hans": "帅哥 / 美女",
+        "zh-Hant": "帥哥 / 美女"
       }
     },
     {
@@ -14058,7 +14128,7 @@
     {
       "value": "立役者",
       "label": {
-        "en": "Leading Actor",
+        "en": "Leading Actor / Leading Actress",
         "zh-Hans": "主要演员",
         "zh-Hant": "主要演員"
       }
@@ -16051,6 +16121,14 @@
       }
     },
     {
+      "value": "ガール",
+      "label": {
+        "en": "Girl",
+        "zh-Hans": "女孩",
+        "zh-Hant": "女孩"
+      }
+    },
+    {
       "value": "３号",
       "label": {
         "en": "Agent 3",
@@ -16067,11 +16145,27 @@
       }
     },
     {
+      "value": "おかあさん",
+      "label": {
+        "en": "Mother",
+        "zh-Hans": "母亲",
+        "zh-Hant": "母親"
+      }
+    },
+    {
       "value": "パパ",
       "label": {
         "en": "Dad",
         "zh-Hans": "爸爸",
         "zh-Hant": "爸爸"
+      }
+    },
+    {
+      "value": "ママ",
+      "label": {
+        "en": "Mom",
+        "zh-Hans": "妈妈",
+        "zh-Hant": "媽媽"
       }
     },
     {
@@ -16083,11 +16177,27 @@
       }
     },
     {
+      "value": "娘",
+      "label": {
+        "en": "Daughter",
+        "zh-Hans": "女儿",
+        "zh-Hant": "女兒"
+      }
+    },
+    {
       "value": "おにいさん",
       "label": {
         "en": "Big Brother",
         "zh-Hans": "哥哥",
         "zh-Hant": "哥哥"
+      }
+    },
+    {
+      "value": "おねえさん",
+      "label": {
+        "en": "Big Sister",
+        "zh-Hans": "姐姐",
+        "zh-Hant": "姐姐"
       }
     },
     {
@@ -16099,11 +16209,27 @@
       }
     },
     {
+      "value": "いもうと",
+      "label": {
+        "en": "Little Sister",
+        "zh-Hans": "妹妹",
+        "zh-Hant": "妹妹"
+      }
+    },
+    {
       "value": "おじいさん",
       "label": {
         "en": "Grandpa",
         "zh-Hans": "爷爷",
         "zh-Hant": "爺爺"
+      }
+    },
+    {
+      "value": "おばあさん",
+      "label": {
+        "en": "Grandma",
+        "zh-Hans": "奶奶",
+        "zh-Hant": "奶奶"
       }
     },
     {
@@ -16120,6 +16246,14 @@
         "en": "Uncle",
         "zh-Hans": "叔叔",
         "zh-Hant": "叔叔"
+      }
+    },
+    {
+      "value": "おばさん",
+      "label": {
+        "en": "Aunt",
+        "zh-Hans": "阿姨",
+        "zh-Hant": "阿姨"
       }
     },
     {
