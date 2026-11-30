@@ -41,6 +41,8 @@
     "customInputPlaceholder": "輸入自訂內容...",
     "barcodeAutoLinked": "將自動依「{field}」產生條碼",
     "fieldAutoLinked": "沿用「{field}」的內容",
+    "missingGlyphsWarning": "目前卡片字體不包含字元（{chars}），可能會回退為其他字體。",
+    "convertToJpKanji": "轉換為日文漢字",
     "previewTitle": "即時預覽",
     "blankPreviewLabel": "空白範本預覽",
     "sideLabel": "證件正反面",

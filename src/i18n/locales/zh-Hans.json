@@ -41,6 +41,8 @@
     "customInputPlaceholder": "输入自定义内容...",
     "barcodeAutoLinked": "将自动根据“{field}”生成条形码",
     "fieldAutoLinked": "沿用“{field}”的内容",
+    "missingGlyphsWarning": "当前卡片字体不包含字符（{chars}），可能会回退为其他字体。",
+    "convertToJpKanji": "转换为日文汉字",
     "previewTitle": "实时预览",
     "blankPreviewLabel": "空白模板预览",
     "sideLabel": "证件正反面",

@@ -7,6 +7,8 @@ export interface BundledCardFont extends TemplateFont {
   id: string
   /** Human-readable display label shown in font pickers */
   label: string
+  /** Compact hex-encoded Unicode coverage ranges extracted from the font's `cmap` table at build time */
+  glyphRanges?: string
 }
 
 /**

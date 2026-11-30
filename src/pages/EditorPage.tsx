@@ -247,6 +247,8 @@ export function EditorPage({ templateId }: EditorPageProps) {
               side={activeSide}
               values={values}
               onChange={setFieldValue}
+              selectedFont={selectedFont}
+              extraFonts={entry?.extraFonts}
             />
           </div>
         </div>

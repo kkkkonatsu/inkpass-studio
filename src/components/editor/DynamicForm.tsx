@@ -3,7 +3,9 @@ import { Barcode, Dices, Link2, Trash2, Upload } from 'lucide-react'
 import { Button } from 'splatoon-ui/button'
 import { Input } from 'splatoon-ui/input'
 import { Label } from 'splatoon-ui/label'
-import { generateRandomPattern } from '@/engine/text-layout'
+import { resolveActiveFieldFont, type FontOverrideSelection } from '@/engine/font-glyphs'
+import { formatDateString, generateRandomPattern } from '@/engine/text-layout'
+import type { BundledCardFont } from '@/fonts'
 import { useI18n } from '@/i18n'
 import {
   getLocalizedText,
@@ -14,6 +16,7 @@ import {
   type TemplateSide,
 } from '@/templates/schema'
 import { DateEraField } from './DateEraField'
+import { FontGlyphWarning } from './FontGlyphWarning'
 import { MultiPartTextField } from './MultiPartTextField'
 import { PhotoCropModal } from './PhotoCropModal'
 import { QuickInsertBar } from './QuickInsertBar'
@@ -25,13 +28,22 @@ interface DynamicFormProps {
   side: TemplateSide
   values: CardFieldValues
   onChange: (fieldId: string, nextValue: string) => void
+  selectedFont?: FontOverrideSelection | null
+  extraFonts?: readonly BundledCardFont[]
 }
 
 /**
  * Generates an accessible form automatically from a template side's `fields` array.
  * Adding a new field in `config.json` automatically renders its matching editor control here.
  */
-export function DynamicForm({ template, side, values, onChange }: DynamicFormProps) {
+export function DynamicForm({
+  template,
+  side,
+  values,
+  onChange,
+  selectedFont,
+  extraFonts,
+}: DynamicFormProps) {
   const { locale, t } = useI18n()
   const formContainerRef = React.useRef<HTMLDivElement | null>(null)
 
@@ -104,6 +116,17 @@ export function DynamicForm({ template, side, values, onChange }: DynamicFormPro
             </div>
           )
         }
+
+        const activeFieldFont =
+          field.type !== 'photo' && field.type !== 'barcode'
+            ? resolveActiveFieldFont(template, field, selectedFont, extraFonts)
+            : undefined
+        const glyphCheckText =
+          field.type === 'date'
+            ? formatDateString(value, field.format, { fullWidth: field.fullWidth })
+            : value
+        const canConvertField =
+          field.type !== 'date' || !/^\d{4}-\d{1,2}-\d{1,2}$/.test(value.trim())
 
         return (
           <div key={field.id} className="space-y-1.5">
@@ -230,6 +253,16 @@ export function DynamicForm({ template, side, values, onChange }: DynamicFormPro
                 field={field}
                 value={value}
                 onChange={(next) => onChange(field.id, next)}
+              />
+            )}
+
+            {field.type !== 'photo' && field.type !== 'barcode' && value && (
+              <FontGlyphWarning
+                text={glyphCheckText}
+                rawValue={value}
+                font={activeFieldFont}
+                canConvert={canConvertField}
+                onApplyConverted={(next) => onChange(field.id, next)}
               />
             )}
 

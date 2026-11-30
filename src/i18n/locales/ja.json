@@ -41,6 +41,8 @@
     "customInputPlaceholder": "自由に入力...",
     "barcodeAutoLinked": "「{field}」から自動生成されます",
     "fieldAutoLinked": "「{field}」と同じ値を使用",
+    "missingGlyphsWarning": "このカードフォントに未収録の文字（{chars}）は別フォントで代替表示されます。",
+    "convertToJpKanji": "日本の漢字に変換",
     "previewTitle": "ライブプレビュー",
     "blankPreviewLabel": "白紙テンプレート",
     "sideLabel": "表示面",

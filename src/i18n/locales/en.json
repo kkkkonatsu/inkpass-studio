@@ -41,6 +41,8 @@
     "customInputPlaceholder": "Type custom value...",
     "barcodeAutoLinked": "Auto-generated from \"{field}\"",
     "fieldAutoLinked": "Uses value from \"{field}\"",
+    "missingGlyphsWarning": "Not in this card font ({chars}) — may render in a fallback font.",
+    "convertToJpKanji": "Convert to JP Kanji",
     "previewTitle": "Live Preview",
     "blankPreviewLabel": "Blank template",
     "sideLabel": "Card Side",
