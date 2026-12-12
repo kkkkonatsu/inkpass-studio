@@ -357,5 +357,31 @@
     "designerLink": "模板设计器",
     "creditsLink": "项目鸣谢与免责声明",
     "openSource": "斯普拉遁证件生成器"
+  },
+  "nfcTap": {
+    "openLinkModal": "NFC 刷卡链接",
+    "modalTitle": "NFC 实体卡链接",
+    "modalDescription": "将此链接写入实体 NFC 卡后，用手机贴近卡片即可弹出类似 Apple Pay / 钱包的刷卡动画页面，并一键启动 Nintendo Switch App。",
+    "urlLabel": "NFC 写入链接",
+    "copyLink": "复制链接",
+    "copied": "已复制！",
+    "previewTapUi": "预览刷卡界面",
+    "webNfcWriteButton": "直接写入 NFC 卡片",
+    "webNfcWriting": "请将 NFC 卡片贴近手机背面...",
+    "webNfcSuccess": "已成功写入 NFC 卡片！",
+    "webNfcError": "写入失败，请确认手机已开启 NFC 并重试。",
+    "modalTip": "兼容 NTAG213 / 215 / 216 芯片，可使用 iOS / Android 的 NFC Tools 等工具写入。",
+    "passBadge": "NFC 通行证",
+    "statusReading": "正在识别卡片...",
+    "statusHoldNear": "非接触式 IC",
+    "statusVerified": "身份验证通过",
+    "checkedInAt": "{time} 已感应",
+    "tapCardHint": "点击卡片重播动画",
+    "launchNintendoApp": "打开 Nintendo Switch App",
+    "appStoreFallback": "下载应用：",
+    "customizeOwn": "制作我的证件",
+    "notFoundTitle": "未找到通行证",
+    "notFoundDescription": "此 NFC 链接未匹配到内置证件模板。",
+    "backToStudio": "打开 InkPass Studio"
   }
 }

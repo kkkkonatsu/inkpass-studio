@@ -1,0 +1,126 @@
+/* Self-contained animations for the NFC Tap / Wallet Pass plugin */
+
+@keyframes nfcCardLift {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.92) rotateX(14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.01) rotateX(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes nfcSheenSweep {
+  0% {
+    transform: translateX(-135%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(235%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes nfcRippleOut {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes nfcCirclePop {
+  0% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes nfcCheckDraw {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nfcSheetReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nfc-perspective {
+  perspective: 1100px;
+}
+
+.nfc-card-enter {
+  animation: nfcCardLift 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nfc-sheen {
+  animation: nfcSheenSweep 1050ms cubic-bezier(0.25, 0.8, 0.25, 1) 220ms both;
+}
+
+.nfc-ripple-1 {
+  animation: nfcRippleOut 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+.nfc-ripple-2 {
+  animation: nfcRippleOut 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) 420ms infinite;
+}
+
+.nfc-check-circle {
+  animation: nfcCirclePop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nfc-check-path {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: nfcCheckDraw 360ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+}
+
+.nfc-sheet-enter {
+  animation: nfcSheetReveal 480ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nfc-card-enter,
+  .nfc-sheen,
+  .nfc-ripple-1,
+  .nfc-ripple-2,
+  .nfc-check-circle,
+  .nfc-sheet-enter {
+    animation: none !important;
+  }
+
+  .nfc-check-path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+}

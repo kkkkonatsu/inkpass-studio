@@ -14,11 +14,21 @@ describe('hash router', () => {
       page: 'editor',
       templateId: 'inkblot-student-id',
     })
+    expect(parseHashRoute('#/tap/grizzco-staff-id')).toEqual({
+      page: 'tap',
+      templateId: 'grizzco-staff-id',
+    })
+    expect(parseHashRoute('#/tap/grizzco-staff-id?d=abc123')).toEqual({
+      page: 'tap',
+      templateId: 'grizzco-staff-id',
+      query: 'd=abc123',
+    })
   })
 
   it('falls back to home on unknown paths', () => {
     expect(parseHashRoute('#/unknown/page')).toEqual({ page: 'home' })
     expect(parseHashRoute('#/editor/')).toEqual({ page: 'home' })
+    expect(parseHashRoute('#/tap/')).toEqual({ page: 'home' })
   })
 
   it('builds round-trippable hash paths', () => {
@@ -29,6 +39,12 @@ describe('hash router', () => {
     )
     expect(buildHashPath({ page: 'editor', templateId: 'grizzco-staff-id' })).toBe(
       '#/editor/grizzco-staff-id'
+    )
+    expect(buildHashPath({ page: 'tap', templateId: 'grizzco-staff-id' })).toBe(
+      '#/tap/grizzco-staff-id'
+    )
+    expect(buildHashPath({ page: 'tap', templateId: 'grizzco-staff-id', query: 'd=abc' })).toBe(
+      '#/tap/grizzco-staff-id?d=abc'
     )
   })
 })

@@ -8,9 +8,14 @@ export type AppRoute =
   | { page: 'home' }
   | { page: 'editor'; templateId: string }
   | { page: 'designer'; templateId?: string }
+  | { page: 'tap'; templateId: string; query?: string }
 
 export function parseHashRoute(hash: string): AppRoute {
-  const cleaned = hash.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '')
+  const withoutHash = hash.replace(/^#/, '')
+  const queryIdx = withoutHash.indexOf('?')
+  const rawPath = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash
+  const query = queryIdx >= 0 ? withoutHash.slice(queryIdx + 1) : undefined
+  const cleaned = rawPath.replace(/^\/+/, '').replace(/\/+$/, '')
 
   if (!cleaned) {
     return { page: 'home' }
@@ -32,6 +37,13 @@ export function parseHashRoute(hash: string): AppRoute {
     }
   }
 
+  if (cleaned.startsWith('tap/')) {
+    const templateId = decodeURIComponent(cleaned.slice('tap/'.length))
+    if (templateId) {
+      return query ? { page: 'tap', templateId, query } : { page: 'tap', templateId }
+    }
+  }
+
   return { page: 'home' }
 }
 
@@ -45,6 +57,10 @@ export function buildHashPath(route: AppRoute): string {
         : '#/designer'
     case 'editor':
       return `#/editor/${encodeURIComponent(route.templateId)}`
+    case 'tap': {
+      const base = `#/tap/${encodeURIComponent(route.templateId)}`
+      return route.query ? `${base}?${route.query.replace(/^\?/, '')}` : base
+    }
   }
 }
 

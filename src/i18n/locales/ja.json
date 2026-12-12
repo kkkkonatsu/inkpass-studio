@@ -357,5 +357,31 @@
     "designerLink": "テンプレート設計ツール",
     "creditsLink": "クレジット・免責事項",
     "openSource": "スプラトゥーン IDジェネレーター"
+  },
+  "nfcTap": {
+    "openLinkModal": "NFCタッチリンク",
+    "modalTitle": "NFCカード用リンク",
+    "modalDescription": "印刷したNFCカードにこのURLを書き込むと、スマホにかざしたときにウォレット風のタッチ画面と「Nintendo Switch App」起動ボタンが表示されます。",
+    "urlLabel": "NFCタグ用URL",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました!",
+    "previewTapUi": "タッチ画面をプレビュー",
+    "webNfcWriteButton": "NFCカードに直接書き込む",
+    "webNfcWriting": "スマホの背面にNFCカードをかざしてください...",
+    "webNfcSuccess": "NFCカードに書き込みました!",
+    "webNfcError": "NFCカードに書き込めませんでした。NFCがオンになっているか確認して再試行してください。",
+    "modalTip": "NTAG213 / 215 / 216 対応。iOS・Android の「NFC Tools」などの書き込みアプリでURLを登録できます。",
+    "passBadge": "NFC PASS",
+    "statusReading": "読み取り中...",
+    "statusHoldNear": "非接触IC",
+    "statusVerified": "本人確認完了",
+    "checkedInAt": "{time} タッチ済み",
+    "tapCardHint": "カードをタップして再生",
+    "launchNintendoApp": "Nintendo Switch App を開く",
+    "appStoreFallback": "アプリを入手:",
+    "customizeOwn": "自分のカードを作る",
+    "notFoundTitle": "パスが見つかりません",
+    "notFoundDescription": "このNFCリンクに対応する内蔵テンプレートが見つかりませんでした。",
+    "backToStudio": "InkPass Studio を開く"
   }
 }

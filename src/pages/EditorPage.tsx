@@ -10,6 +10,7 @@ import { DynamicForm } from '@/components/editor/DynamicForm'
 import { TemplateDocsModal } from '@/components/editor/TemplateDocsModal'
 import { ExportPanel, type SelectedCardFont } from '@/components/preview/ExportPanel'
 import { LiveCardPreview } from '@/components/preview/LiveCardPreview'
+import { NfcTapLinkButton } from '@/features/nfc-tap/NfcTapLinkButton'
 import { computeBleedGeometry } from '@/engine/bleed'
 import { useDraftValues } from '@/hooks/use-draft-values'
 import { useI18n } from '@/i18n'
@@ -113,13 +114,17 @@ export function EditorPage({ templateId }: EditorPageProps) {
             <span>{t('editor.backToTemplates')}</span>
           </a>
 
-          <a
-            href={buildHashPath({ page: 'designer', templateId: template.id })}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline"
-          >
-            <Wrench className="h-4 w-4" />
-            <span>{t('editor.editInDesigner')}</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <NfcTapLinkButton template={template} isBuiltIn={!entry?.isImported} />
+
+            <a
+              href={buildHashPath({ page: 'designer', templateId: template.id })}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline"
+            >
+              <Wrench className="h-4 w-4" />
+              <span>{t('editor.editInDesigner')}</span>
+            </a>
+          </div>
         </div>
 
         {/* Title header with Fill Sample / Clear All aligned right on the title row */}

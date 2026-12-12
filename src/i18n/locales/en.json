@@ -357,5 +357,31 @@
     "designerLink": "Template Designer",
     "creditsLink": "Credits & Disclaimer",
     "openSource": "Splatoon ID generator"
+  },
+  "nfcTap": {
+    "openLinkModal": "NFC Tap Link",
+    "modalTitle": "NFC Card Tap Link",
+    "modalDescription": "Write this link to an NFC chip inside your printed card. Tapping it on a phone opens a Wallet-style pass screen with a quick launcher for the Nintendo Switch App.",
+    "urlLabel": "NFC Tag URL",
+    "copyLink": "Copy Link",
+    "copied": "Copied!",
+    "previewTapUi": "Preview Tap UI",
+    "webNfcWriteButton": "Write Directly to NFC Card",
+    "webNfcWriting": "Hold your NFC card near the back of your phone...",
+    "webNfcSuccess": "Written to NFC card!",
+    "webNfcError": "Could not write to NFC card. Make sure NFC is enabled and try again.",
+    "modalTip": "Works with NTAG213, NTAG215, and NTAG216 cards using NFC Tools (iOS / Android) or any NDEF tag writer.",
+    "passBadge": "NFC PASS",
+    "statusReading": "Reading Pass...",
+    "statusHoldNear": "Contactless IC",
+    "statusVerified": "Identity Verified",
+    "checkedInAt": "Tapped at {time}",
+    "tapCardHint": "Tap card to replay animation",
+    "launchNintendoApp": "Open Nintendo Switch App",
+    "appStoreFallback": "Get the app:",
+    "customizeOwn": "Make Your Own",
+    "notFoundTitle": "Pass Not Found",
+    "notFoundDescription": "This NFC link does not match a built-in InkPass Studio template.",
+    "backToStudio": "Open InkPass Studio"
   }
 }
