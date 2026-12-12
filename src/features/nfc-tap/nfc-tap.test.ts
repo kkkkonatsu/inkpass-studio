@@ -10,8 +10,10 @@ import {
 import {
   buildNfcTapUrl,
   decodeTapQuery,
+  encodeTapTextData,
   estimateNdefUrlBytes,
   getNfcChipFit,
+  getTapShareableFields,
   resolveTapPass,
 } from './tap-pass'
 
@@ -37,14 +39,62 @@ describe('NFC Tap plugin', () => {
     expect(generic.accent).toBe('orange')
     expect(generic.cardImageUrl).toContain('/templates/grizzco-staff-id/')
     expect(generic.payload).toBeNull()
+    expect(generic.details).toEqual([])
 
     // Unknown/future query params gracefully fall back instead of crashing
     expect(decodeTapQuery('')).toBeNull()
-    expect(decodeTapQuery('d=future-stage2-token')).toBeNull()
+    expect(decodeTapQuery('d=future-stage2-token', grizzco)).toBeNull()
     expect(decodeTapQuery('url=https://example.com/invite')).toEqual({
       version: 1,
       actionUrl: 'https://example.com/invite',
     })
+  })
+
+  it('encodes and decodes selected UTF-8 card text fields compactly for the pass details panel', () => {
+    const grizzco = getTemplateById('grizzco-staff-id')!
+    const shareableIds = getTapShareableFields(grizzco).map((f) => f.id)
+    // Excludes photo and linked mirror field (employeeIdBack)
+    expect(shareableIds).not.toContain('photo')
+    expect(shareableIds).not.toContain('employeeIdBack')
+    expect(shareableIds).toContain('name')
+    expect(shareableIds).toContain('employeeId')
+
+    const values = {
+      name: '鱶',
+      nameKatakana: 'フウカ',
+      affiliation: '現場作業部　イクラ収集課',
+      salmonRank: 'たつじん＋３',
+      expireDate: '2036-08-31',
+      employeeId: 'SW-0000-0000-0000',
+    }
+
+    // Partial selection omits unchecked fields (e.g. affiliation)
+    const token = encodeTapTextData(
+      grizzco,
+      values,
+      new Set(['name', 'salmonRank', 'expireDate', 'employeeId'])
+    )
+    expect(token.startsWith('1.')).toBe(true)
+
+    const url = buildNfcTapUrl(grizzco.id, 'https://inkpass.wenky.net/', `d=${token}`)
+    const bytes = estimateNdefUrlBytes(url)
+    expect(getNfcChipFit(bytes)).toBe('ntag213')
+
+    const fullToken = encodeTapTextData(grizzco, values)
+    const fullUrl = buildNfcTapUrl(grizzco.id, 'https://inkpass.wenky.net/', `d=${fullToken}`)
+    expect(getNfcChipFit(estimateNdefUrlBytes(fullUrl))).toBe('ntag215')
+
+    const resolved = resolveTapPass(grizzco, `d=${token}`)
+    expect(resolved.mode).toBe('custom')
+    expect(resolved.details.map((row) => [row.id, row.value])).toEqual([
+      ['name', '鱶'],
+      ['salmonRank', 'たつじん＋３'],
+      ['expireDate', '2036年08月31日'],
+      ['employeeId', 'SW-0000-0000-0000'],
+    ])
+
+    // All-empty values produce an empty token (generic link)
+    expect(encodeTapTextData(grizzco, {})).toBe('')
   })
 
   it('picks the right Nintendo Switch App launcher URL per platform', () => {

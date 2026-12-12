@@ -115,7 +115,7 @@ export function EditorPage({ templateId }: EditorPageProps) {
           </a>
 
           <div className="flex flex-wrap items-center gap-4">
-            <NfcTapLinkButton template={template} isBuiltIn={!entry?.isImported} />
+            <NfcTapLinkButton template={template} values={values} isBuiltIn={!entry?.isImported} />
 
             <a
               href={buildHashPath({ page: 'designer', templateId: template.id })}

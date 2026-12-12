@@ -138,6 +138,9 @@ const COMM_ERROR_CHANCE = 0.15
 const CHROME_AUTO_HIDE_MS = 2000
 /** Physical IC card (ISO/IEC 7810 ID-1 / CR80) corner radius in millimeters */
 const IC_CARD_CORNER_RADIUS_MM = 3
+/** Simulated remote profile lookup delay after the pass panel appears */
+const DETAILS_FETCH_MIN_MS = 520
+const DETAILS_FETCH_MAX_MS = 860
 
 function formatTapTime(date: Date, locale: Locale): string {
   try {
@@ -164,6 +167,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const [commErrorOpen, setCommErrorOpen] = React.useState(false)
   const [chromeVisible, setChromeVisible] = React.useState(false)
   const [showAppFallback, setShowAppFallback] = React.useState(false)
+  const [detailsLoaded, setDetailsLoaded] = React.useState(false)
   const [tapKey, setTapKey] = React.useState(0)
   const [tapTime, setTapTime] = React.useState<Date>(() => new Date())
   const [imageLoaded, setImageLoaded] = React.useState(false)
@@ -225,6 +229,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     setCommErrorOpen(false)
     setChromeVisible(false)
     setShowAppFallback(false)
+    setDetailsLoaded(false)
     const readingDurationMs =
       READING_MIN_MS + Math.floor(Math.random() * (READING_MAX_MS - READING_MIN_MS + 1))
     const timer = window.setTimeout(() => {
@@ -245,6 +250,21 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     }, readingDurationMs)
     return () => window.clearTimeout(timer)
   }, [templateId, tapKey])
+
+  // Reveal recorded pass text fields shortly after the panel lands (simulates remote record lookup)
+  React.useEffect(() => {
+    if (tapPhase !== 'verified' || !passModel || passModel.details.length === 0) {
+      setDetailsLoaded(false)
+      return
+    }
+    const fetchDelayMs =
+      DETAILS_FETCH_MIN_MS +
+      Math.floor(Math.random() * (DETAILS_FETCH_MAX_MS - DETAILS_FETCH_MIN_MS + 1))
+    const timer = window.setTimeout(() => {
+      setDetailsLoaded(true)
+    }, fetchDelayMs)
+    return () => window.clearTimeout(timer)
+  }, [tapPhase, tapKey, passModel])
 
   const scheduleChromeAutoHide = React.useCallback(() => {
     if (chromeHideTimerRef.current !== null) {
@@ -632,7 +652,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           <section
             key={tapPhase === 'verified' ? `sheet-${tapKey}` : 'sheet-hidden'}
             aria-hidden={tapPhase !== 'verified'}
-            className={`w-full space-y-4 rounded-[14px] border bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl ${accentTheme.sheetBorder} ${
+            className={`w-full rounded-[14px] border bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl ${accentTheme.sheetBorder} ${
               tapPhase === 'verified'
                 ? 'nfc-sheet-enter'
                 : 'pointer-events-none opacity-0 select-none'
@@ -655,8 +675,47 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               </span>
             </div>
 
+            {/* Optional recorded card text fields — expand in shortly after the panel lands */}
+            {passModel.details.length > 0 && (
+              <div
+                aria-hidden={!detailsLoaded}
+                className={`grid transition-[grid-template-rows,opacity] duration-400 ease-out motion-reduce:transition-none ${
+                  detailsLoaded
+                    ? 'grid-rows-[1fr] opacity-100'
+                    : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="pt-3.5">
+                    <dl className="nfc-details-scroll max-h-[min(11.5rem,24dvh)] divide-y divide-white/8 overflow-y-auto overscroll-contain border-y border-white/10 py-0.5 pr-1">
+                      {passModel.details.map((row, index) => (
+                        <div
+                          key={row.id}
+                          className={`flex items-baseline justify-between gap-4 py-1.5 text-xs ${
+                            detailsLoaded ? 'nfc-detail-row' : 'opacity-0'
+                          }`}
+                          style={
+                            detailsLoaded
+                              ? { animationDelay: `${60 + index * 45}ms` }
+                              : undefined
+                          }
+                        >
+                          <dt className="shrink-0 font-semibold text-white/50">
+                            {getLocalizedText(row.label, locale)}
+                          </dt>
+                          <dd className="min-w-0 text-right font-bold break-words text-white/95">
+                            {row.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Primary Wallet-style button (launches Nintendo Switch App) */}
-            <div className="pt-1">
+            <div className="pt-4">
               <a
                 href={primaryLaunchUrl}
                 tabIndex={tapPhase === 'verified' ? 0 : -1}

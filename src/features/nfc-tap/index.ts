@@ -3,10 +3,13 @@ export { NfcTapPage } from './NfcTapPage'
 export {
   buildNfcTapUrl,
   decodeTapQuery,
+  encodeTapTextData,
   estimateNdefUrlBytes,
   getNfcChipFit,
+  getTapShareableFields,
   resolveTapPass,
   type NfcChipFit,
+  type TapPassDetailRow,
   type TapPassModel,
   type TapPassPayload,
 } from './tap-pass'
