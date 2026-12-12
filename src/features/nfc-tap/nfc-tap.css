@@ -1,4 +1,4 @@
-/* Self-contained Apple Pay-inspired top-sensor NFC animations */
+/* Self-contained Apple Pay-inspired NFC tap animations */
 
 .nfc-tap-root {
   -webkit-tap-highlight-color: transparent;
@@ -6,48 +6,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 1. Top-edge NFC sensor waves radiating downward from the top bezel */
-@keyframes nfcTopBeaconPulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translateX(-50%) scaleX(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-50%) scaleX(1.08);
-  }
-}
-
-@keyframes nfcTopWaveRadiate {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.18);
-  }
-  14% {
-    opacity: 0.72;
-  }
-  70% {
-    opacity: 0.22;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.35);
-  }
-}
-
-@keyframes nfcTopConfirmSweep {
-  0% {
-    opacity: 0.85;
-    transform: translate(-50%, -50%) scale(0.3);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.65);
-  }
-}
-
-/* 2. Card fades smoothly in from the top when identity is verified */
+/* 1. Card fades smoothly in from the top when identity is verified */
 @keyframes nfcCardReveal {
   0% {
     opacity: 0;
@@ -73,30 +32,7 @@
   }
 }
 
-/* 3. Contactless reader ring -> Apple Pay 360° SVG ring + checkmark morph */
-@keyframes nfcReaderSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes nfcRippleOut {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: scale(1.85);
-    opacity: 0;
-  }
-}
-
+/* 3. Apple Pay 360° SVG ring + checkmark confirmation */
 @keyframes nfcRingDraw {
   0% {
     stroke-dashoffset: 151;
@@ -105,32 +41,6 @@
   100% {
     stroke-dashoffset: 0;
     opacity: 1;
-  }
-}
-
-@keyframes nfcDiscFill {
-  0% {
-    transform: scale(0.72);
-    opacity: 0;
-  }
-  60% {
-    transform: scale(1.04);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes nfcConfirmBurst {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(1.75);
-    opacity: 0;
   }
 }
 
@@ -180,52 +90,22 @@
   perspective: 1100px;
 }
 
-.nfc-top-beacon {
-  transform: translateX(-50%);
+.nfc-ambient-bloom {
   background: radial-gradient(
-    ellipse 60% 100% at 50% 0%,
-    rgba(var(--nfc-accent-rgb), 0.72) 0%,
-    rgba(var(--nfc-accent-rgb), 0.22) 55%,
-    transparent 100%
+    ellipse 58% 36% at 50% 38%,
+    rgba(var(--nfc-accent-rgb), 0.38) 0%,
+    rgba(var(--nfc-accent-rgb), 0.12) 48%,
+    transparent 74%
   );
-  animation: nfcTopBeaconPulse 900ms ease-in-out infinite;
 }
 
-.nfc-top-wave {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(92vw, 420px);
-  height: min(92vw, 420px);
-  border-radius: 9999px;
-  border: 1.5px solid rgba(var(--nfc-accent-rgb), 0.55);
-  box-shadow: 0 0 28px rgba(var(--nfc-accent-rgb), 0.25);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.22);
-  pointer-events: none;
-}
-
-.nfc-top-wave-1 {
-  animation: nfcTopWaveRadiate 1100ms cubic-bezier(0.16, 1, 0.3, 1) both infinite;
-}
-
-.nfc-top-wave-2 {
-  animation: nfcTopWaveRadiate 1100ms cubic-bezier(0.16, 1, 0.3, 1) 420ms both infinite;
-}
-
-.nfc-top-confirm-wave {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(96vw, 460px);
-  height: min(96vw, 460px);
-  border-radius: 9999px;
-  border: 2px solid rgba(var(--nfc-accent-rgb), 0.75);
-  box-shadow: 0 0 36px rgba(var(--nfc-accent-rgb), 0.35);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.3);
-  pointer-events: none;
-  animation: nfcTopConfirmSweep 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.nfc-tap-light .nfc-ambient-bloom {
+  background: radial-gradient(
+    ellipse 58% 36% at 50% 38%,
+    rgba(var(--nfc-accent-rgb), 0.24) 0%,
+    rgba(var(--nfc-accent-rgb), 0.08) 48%,
+    transparent 74%
+  );
 }
 
 .nfc-card-reveal {
@@ -234,36 +114,6 @@
 
 .nfc-sheen {
   animation: nfcSheenSweep 980ms cubic-bezier(0.25, 0.8, 0.25, 1) 180ms both;
-}
-
-.nfc-reader-spin {
-  transform-origin: 28px 28px;
-  animation: nfcReaderSpin 950ms linear infinite;
-}
-
-.nfc-ripple-1 {
-  opacity: 0;
-  animation: nfcRippleOut 1150ms cubic-bezier(0.16, 1, 0.3, 1) both infinite;
-}
-
-.nfc-ripple-2 {
-  opacity: 0;
-  animation: nfcRippleOut 1150ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both infinite;
-}
-
-.nfc-disc-fill {
-  background: radial-gradient(
-    circle at 50% 35%,
-    rgba(var(--nfc-accent-rgb), 0.28),
-    rgba(var(--nfc-accent-rgb), 0.12)
-  );
-  box-shadow: 0 0 28px rgba(var(--nfc-accent-rgb), 0.36);
-  animation: nfcDiscFill 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.nfc-confirm-burst {
-  border-color: rgba(var(--nfc-accent-rgb), 0.75);
-  animation: nfcConfirmBurst 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .nfc-ring-draw {
@@ -292,22 +142,9 @@
   animation: nfcDetailRowFade 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.nfc-details-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
-}
-
-.nfc-details-scroll::-webkit-scrollbar {
-  width: 4px;
-}
-
-.nfc-details-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.nfc-details-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 9999px;
+.nfc-details-fade-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
 /* Dark surface override for splatoon-ui DialogContent (matches Splatoon 3 comm error popup) */
@@ -321,17 +158,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nfc-top-beacon,
-  .nfc-top-wave-1,
-  .nfc-top-wave-2,
-  .nfc-top-confirm-wave,
+  .nfc-ambient-glow {
+    transition: none !important;
+  }
+
   .nfc-card-reveal,
   .nfc-sheen,
-  .nfc-reader-spin,
-  .nfc-ripple-1,
-  .nfc-ripple-2,
-  .nfc-disc-fill,
-  .nfc-confirm-burst,
   .nfc-status-fade,
   .nfc-sheet-enter,
   .nfc-detail-row {

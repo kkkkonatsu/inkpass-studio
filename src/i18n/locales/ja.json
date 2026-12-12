@@ -388,6 +388,8 @@
     "commErrorOk": "OK",
     "checkedInAt": "{time} タッチ済み",
     "tapCardHint": "カードをタップして再生",
+    "expandDetails": "詳細を展開",
+    "collapseDetails": "詳細を折りたたむ",
     "launchNintendoApp": "Nintendo Switch App を開く",
     "customizeOwn": "自分のカードを作る",
     "notFoundTitle": "パスが見つかりません",

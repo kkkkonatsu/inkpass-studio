@@ -388,6 +388,8 @@
     "commErrorOk": "OK",
     "checkedInAt": "Tapped at {time}",
     "tapCardHint": "Tap card to replay animation",
+    "expandDetails": "Expand pass details",
+    "collapseDetails": "Collapse pass details",
     "launchNintendoApp": "Open Nintendo Switch App",
     "customizeOwn": "Make Your Own",
     "notFoundTitle": "Pass Not Found",

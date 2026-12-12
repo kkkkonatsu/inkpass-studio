@@ -31,103 +31,164 @@ interface AccentStyle {
   hex: string
   rgb: string
   glowBg: string
-  cardChrome: string
+  cardShadow: string
   badge: string
   button: string
-  ring: string
-  readerBg: string
-  sheetBorder: string
   activePill: string
   linkHover: string
-  loaderVariant: 'default' | 'blue' | 'red'
 }
 
-const ACCENT_STYLES: Record<string, AccentStyle> = {
+const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
   orange: {
     hex: '#ff6a33',
     rgb: '242, 86, 38',
     glowBg:
-      'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(242, 86, 38, 0.36) 0%, rgba(201, 56, 27, 0.14) 45%, transparent 78%)',
-    cardChrome:
-      'shadow-[0_24px_60px_rgba(0,0,0,0.68),0_0_44px_rgba(242,86,38,0.22)] ring-orange-400/35',
-    badge: 'bg-orange-500/18 text-orange-300 ring-orange-400/35',
-    button:
-      'bg-gradient-to-b from-[#ff6a33] to-[#d9411a] text-white shadow-[0_8px_24px_rgba(232,78,32,0.4)] hover:brightness-110',
-    ring: 'border-orange-400/80',
-    readerBg: 'bg-orange-500/15 ring-orange-400/35 text-orange-200',
-    sheetBorder: 'border-orange-400/20',
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(242, 86, 38, 0.38) 0%, rgba(201, 56, 27, 0.14) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(242,86,38,0.24)]',
+    badge: 'bg-orange-500/18 text-orange-300',
+    button: 'bg-[#e85324] text-white hover:brightness-110',
     activePill: 'bg-[#f05626] text-white',
     linkHover: 'hover:text-orange-300',
-    loaderVariant: 'red',
   },
   blue: {
     hex: '#5578ff',
     rgb: '74, 108, 247',
     glowBg:
-      'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(74, 108, 247, 0.36) 0%, rgba(47, 65, 145, 0.16) 45%, transparent 78%)',
-    cardChrome:
-      'shadow-[0_24px_60px_rgba(0,0,0,0.68),0_0_44px_rgba(74,108,247,0.22)] ring-blue-400/35',
-    badge: 'bg-blue-500/18 text-blue-300 ring-blue-400/35',
-    button:
-      'bg-gradient-to-b from-[#5578ff] to-[#334ec9] text-white shadow-[0_8px_24px_rgba(68,98,214,0.42)] hover:brightness-110',
-    ring: 'border-blue-400/80',
-    readerBg: 'bg-blue-500/15 ring-blue-400/35 text-blue-200',
-    sheetBorder: 'border-blue-400/20',
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(74, 108, 247, 0.38) 0%, rgba(47, 65, 145, 0.16) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(74,108,247,0.24)]',
+    badge: 'bg-blue-500/18 text-blue-300',
+    button: 'bg-[#4463eb] text-white hover:brightness-110',
     activePill: 'bg-[#4a6cf7] text-white',
     linkHover: 'hover:text-blue-300',
-    loaderVariant: 'blue',
   },
   yellow: {
     hex: '#eaff3d',
     rgb: '234, 255, 61',
     glowBg:
-      'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(234, 255, 61, 0.28) 0%, rgba(217, 230, 0, 0.1) 45%, transparent 78%)',
-    cardChrome:
-      'shadow-[0_24px_60px_rgba(0,0,0,0.68),0_0_44px_rgba(234,255,61,0.16)] ring-yellow-300/35',
-    badge: 'bg-yellow-400/15 text-yellow-200 ring-yellow-300/35',
-    button:
-      'bg-gradient-to-b from-[#f4ff2e] to-[#d9e600] text-[#0d0d0d] shadow-[0_8px_24px_rgba(217,230,0,0.34)] hover:brightness-105',
-    ring: 'border-yellow-300/80',
-    readerBg: 'bg-yellow-400/15 ring-yellow-300/35 text-yellow-200',
-    sheetBorder: 'border-yellow-300/20',
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(234, 255, 61, 0.3) 0%, rgba(217, 230, 0, 0.1) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(234,255,61,0.18)]',
+    badge: 'bg-yellow-400/15 text-yellow-200',
+    button: 'bg-[#e5f21a] text-[#0d0d0d] hover:brightness-105',
     activePill: 'bg-[#eaff3d] text-[#0d0d0d]',
     linkHover: 'hover:text-yellow-200',
-    loaderVariant: 'default',
   },
   green: {
     hex: '#2de39b',
     rgb: '45, 227, 155',
     glowBg:
-      'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(45, 227, 155, 0.3) 0%, rgba(18, 184, 122, 0.12) 45%, transparent 78%)',
-    cardChrome:
-      'shadow-[0_24px_60px_rgba(0,0,0,0.68),0_0_44px_rgba(45,227,155,0.18)] ring-emerald-400/35',
-    badge: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/35',
-    button:
-      'bg-gradient-to-b from-[#2de39b] to-[#12b87a] text-[#062217] shadow-[0_8px_24px_rgba(18,184,122,0.36)] hover:brightness-105',
-    ring: 'border-emerald-400/80',
-    readerBg: 'bg-emerald-500/15 ring-emerald-400/35 text-emerald-200',
-    sheetBorder: 'border-emerald-400/20',
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(45, 227, 155, 0.32) 0%, rgba(18, 184, 122, 0.12) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(45,227,155,0.2)]',
+    badge: 'bg-emerald-400/15 text-emerald-300',
+    button: 'bg-[#1fd18b] text-[#062217] hover:brightness-105',
     activePill: 'bg-[#2de39b] text-[#062217]',
     linkHover: 'hover:text-emerald-300',
-    loaderVariant: 'blue',
   },
   purple: {
     hex: '#a855f7',
     rgb: '168, 85, 247',
     glowBg:
-      'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(168, 85, 247, 0.36) 0%, rgba(126, 34, 206, 0.14) 45%, transparent 78%)',
-    cardChrome:
-      'shadow-[0_24px_60px_rgba(0,0,0,0.68),0_0_44px_rgba(168,85,247,0.22)] ring-purple-400/35',
-    badge: 'bg-purple-500/18 text-purple-200 ring-purple-400/35',
-    button:
-      'bg-gradient-to-b from-[#a855f7] to-[#7e22ce] text-white shadow-[0_8px_24px_rgba(126,34,206,0.4)] hover:brightness-110',
-    ring: 'border-purple-400/80',
-    readerBg: 'bg-purple-500/15 ring-purple-400/35 text-purple-200',
-    sheetBorder: 'border-purple-400/20',
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(168, 85, 247, 0.38) 0%, rgba(126, 34, 206, 0.14) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(168,85,247,0.24)]',
+    badge: 'bg-purple-500/18 text-purple-200',
+    button: 'bg-[#9333ea] text-white hover:brightness-110',
     activePill: 'bg-[#a855f7] text-white',
     linkHover: 'hover:text-purple-200',
-    loaderVariant: 'blue',
   },
+}
+
+const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
+  orange: {
+    hex: '#e85324',
+    rgb: '242, 86, 38',
+    glowBg:
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(242, 86, 38, 0.24) 0%, rgba(232, 83, 36, 0.08) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(242,86,38,0.08)]',
+    badge: 'bg-orange-500/14 text-orange-700',
+    button: 'bg-[#e85324] text-white hover:brightness-105',
+    activePill: 'bg-[#e85324] text-white',
+    linkHover: 'hover:text-orange-600',
+  },
+  blue: {
+    hex: '#3d5be6',
+    rgb: '68, 99, 235',
+    glowBg:
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(68, 99, 235, 0.22) 0%, rgba(59, 86, 214, 0.08) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(68,99,235,0.08)]',
+    badge: 'bg-blue-600/12 text-blue-700',
+    button: 'bg-[#4463eb] text-white hover:brightness-105',
+    activePill: 'bg-[#4463eb] text-white',
+    linkHover: 'hover:text-blue-600',
+  },
+  yellow: {
+    hex: '#bfa300',
+    rgb: '218, 200, 0',
+    glowBg:
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(234, 216, 0, 0.28) 0%, rgba(212, 194, 0, 0.09) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(218,200,0,0.1)]',
+    badge: 'bg-amber-400/22 text-amber-900',
+    button: 'bg-[#e5f21a] text-[#0d0d0d] hover:brightness-97',
+    activePill: 'bg-[#e5f21a] text-[#0d0d0d]',
+    linkHover: 'hover:text-amber-700',
+  },
+  green: {
+    hex: '#10b977',
+    rgb: '16, 185, 119',
+    glowBg:
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(16, 185, 119, 0.22) 0%, rgba(16, 185, 119, 0.08) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(16,185,119,0.08)]',
+    badge: 'bg-emerald-500/15 text-emerald-800',
+    button: 'bg-[#14bd7b] text-white hover:brightness-105',
+    activePill: 'bg-[#14bd7b] text-white',
+    linkHover: 'hover:text-emerald-700',
+  },
+  purple: {
+    hex: '#9333ea',
+    rgb: '147, 51, 234',
+    glowBg:
+      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(147, 51, 234, 0.22) 0%, rgba(126, 34, 206, 0.08) 45%, transparent 78%)',
+    cardShadow:
+      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(147,51,234,0.08)]',
+    badge: 'bg-purple-600/12 text-purple-800',
+    button: 'bg-[#9333ea] text-white hover:brightness-105',
+    activePill: 'bg-[#9333ea] text-white',
+    linkHover: 'hover:text-purple-700',
+  },
+}
+
+const DARK_SURFACE_BG = '#090b10'
+const LIGHT_SURFACE_BG = '#f2f3f7'
+
+function usePrefersDarkMode(): boolean {
+  const [isDark, setIsDark] = React.useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return true
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  })
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return
+    const mql = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (e: MediaQueryListEvent) => setIsDark(e.matches)
+    setIsDark(mql.matches)
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', handleChange)
+      return () => mql.removeEventListener('change', handleChange)
+    }
+    mql.addListener(handleChange)
+    return () => mql.removeListener(handleChange)
+  }, [])
+
+  return isDark
 }
 
 const READING_MIN_MS = 480
@@ -139,6 +200,77 @@ const IC_CARD_CORNER_RADIUS_MM = 3
 /** Simulated remote profile lookup delay after the pass panel appears */
 const DETAILS_FETCH_MIN_MS = 520
 const DETAILS_FETCH_MAX_MS = 860
+
+interface GlowBreathState {
+  x: number
+  y: number
+  scaleX: number
+  scaleY: number
+  opacity: number
+  durationMs: number
+}
+
+const RESTING_PRIMARY_GLOW: GlowBreathState = {
+  x: 0,
+  y: -5,
+  scaleX: 0.86,
+  scaleY: 0.62,
+  opacity: 0.85,
+  durationMs: 1100,
+}
+
+const RESTING_BLOOM_GLOW: GlowBreathState = {
+  x: 0,
+  y: -12,
+  scaleX: 0.72,
+  scaleY: 0.48,
+  opacity: 0,
+  durationMs: 1000,
+}
+
+function randomBetween(min: number, max: number): number {
+  return min + Math.random() * (max - min)
+}
+
+function nextPrimaryGlowState(inhale: boolean): GlowBreathState {
+  return inhale
+    ? {
+        x: randomBetween(-9, 9),
+        y: randomBetween(3, 10),
+        scaleX: randomBetween(1.06, 1.2),
+        scaleY: randomBetween(1.24, 1.48),
+        opacity: randomBetween(0.88, 1),
+        durationMs: Math.round(randomBetween(1600, 2800)),
+      }
+    : {
+        x: randomBetween(-10, 10),
+        y: randomBetween(-1, 5),
+        scaleX: randomBetween(0.92, 1.04),
+        scaleY: randomBetween(1.0, 1.18),
+        opacity: randomBetween(0.42, 0.68),
+        durationMs: Math.round(randomBetween(1800, 3200)),
+      }
+}
+
+function nextBloomGlowState(inhale: boolean): GlowBreathState {
+  return inhale
+    ? {
+        x: randomBetween(-16, 16),
+        y: randomBetween(2, 11),
+        scaleX: randomBetween(1.06, 1.26),
+        scaleY: randomBetween(1.18, 1.42),
+        opacity: randomBetween(0.55, 0.88),
+        durationMs: Math.round(randomBetween(1900, 3200)),
+      }
+    : {
+        x: randomBetween(-16, 16),
+        y: randomBetween(-3, 5),
+        scaleX: randomBetween(0.88, 1.02),
+        scaleY: randomBetween(0.96, 1.14),
+        opacity: randomBetween(0.18, 0.4),
+        durationMs: Math.round(randomBetween(2000, 3500)),
+      }
+}
 
 function formatTapTime(date: Date, locale: Locale): string {
   try {
@@ -157,6 +289,7 @@ function formatTapTime(date: Date, locale: Locale): string {
  */
 export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const { locale, setLocale, t } = useI18n()
+  const isDark = usePrefersDarkMode()
   const { getTemplateEntry, isHydrating } = useRuntimeTemplates()
   const entry = React.useMemo(() => getTemplateEntry(templateId), [getTemplateEntry, templateId])
   const template = entry?.config
@@ -170,9 +303,44 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const [tapTime, setTapTime] = React.useState<Date>(() => new Date())
   const [imageLoaded, setImageLoaded] = React.useState(false)
   const [tilt, setTilt] = React.useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 })
+  const [detailsMetrics, setDetailsMetrics] = React.useState<{
+    collapsedMaxPx: number
+    expandedMaxPx: number
+    overflows: boolean
+  }>({ collapsedMaxPx: 118, expandedMaxPx: 118, overflows: false })
+  const [sheetExpanded, setSheetExpanded] = React.useState(false)
+  const [dragExtraPx, setDragExtraPx] = React.useState<number | null>(null)
+  const [lockedSlotHeight, setLockedSlotHeight] = React.useState<number | null>(null)
+  const [primaryGlow, setPrimaryGlow] = React.useState<GlowBreathState>(() => ({
+    ...nextPrimaryGlowState(false),
+    durationMs: 0,
+  }))
+  const [bloomGlow, setBloomGlow] = React.useState<GlowBreathState>(() => ({
+    ...nextBloomGlowState(false),
+    durationMs: 0,
+  }))
   const imgRef = React.useRef<HTMLImageElement | null>(null)
   const chromeHideTimerRef = React.useRef<number | null>(null)
   const chromePinnedRef = React.useRef(false)
+  const cardWrapRef = React.useRef<HTMLDivElement | null>(null)
+  const statusWrapRef = React.useRef<HTMLDivElement | null>(null)
+  const sheetSlotRef = React.useRef<HTMLDivElement | null>(null)
+  const sheetHeaderRef = React.useRef<HTMLDivElement | null>(null)
+  const sheetActionRef = React.useRef<HTMLDivElement | null>(null)
+  const detailsListRef = React.useRef<HTMLDListElement | null>(null)
+  const lockedSlotHeightRef = React.useRef<number | null>(null)
+  const unlockSlotTimerRef = React.useRef<number | null>(null)
+  const suppressHandleClickRef = React.useRef(false)
+  const sheetDragRef = React.useRef<{
+    pointerId: number
+    startY: number
+    lastY: number
+    lastTime: number
+    vy: number
+    startExpanded: boolean
+    active: boolean
+    latestExtraPx: number
+  } | null>(null)
 
   const platform = React.useMemo(() => detectMobilePlatform(), [])
   const passModel = React.useMemo(
@@ -180,7 +348,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     [template, query, entry?.assetOverrides]
   )
 
-  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the dark Wallet surface
+  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the active system appearance
   React.useEffect(() => {
     const html = document.documentElement
     const body = document.body
@@ -189,9 +357,10 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     const prevColorScheme = html.style.colorScheme
     const prevOverscroll = body.style.overscrollBehaviorY
 
-    html.style.backgroundColor = '#090b10'
-    body.style.backgroundColor = '#090b10'
-    html.style.colorScheme = 'dark'
+    const surfaceBg = isDark ? DARK_SURFACE_BG : LIGHT_SURFACE_BG
+    html.style.backgroundColor = surfaceBg
+    body.style.backgroundColor = surfaceBg
+    html.style.colorScheme = isDark ? 'dark' : 'light'
     body.style.overscrollBehaviorY = 'none'
 
     let themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
@@ -202,7 +371,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       themeMeta.name = 'theme-color'
       document.head.appendChild(themeMeta)
     }
-    themeMeta.setAttribute('content', '#090b10')
+    themeMeta.setAttribute('content', surfaceBg)
 
     return () => {
       html.style.backgroundColor = prevHtmlBg
@@ -219,7 +388,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         }
       }
     }
-  }, [])
+  }, [isDark])
 
   const commErrorRate = passModel?.commErrorRate ?? DEFAULT_COMM_ERROR_RATE
 
@@ -230,6 +399,14 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     setChromeVisible(false)
     setShowAppFallback(false)
     setDetailsLoaded(false)
+    setSheetExpanded(false)
+    setDragExtraPx(null)
+    lockedSlotHeightRef.current = null
+    setLockedSlotHeight(null)
+    if (unlockSlotTimerRef.current !== null) {
+      window.clearTimeout(unlockSlotTimerRef.current)
+      unlockSlotTimerRef.current = null
+    }
     const readingDurationMs =
       READING_MIN_MS + Math.floor(Math.random() * (READING_MAX_MS - READING_MIN_MS + 1))
     const timer = window.setTimeout(() => {
@@ -251,6 +428,56 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     return () => window.clearTimeout(timer)
   }, [templateId, tapKey, commErrorRate])
 
+  // Slowly breathe & drift the top ambient glow with randomized cadence while loading
+  React.useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (tapPhase !== 'reading' || prefersReducedMotion) {
+      setPrimaryGlow(RESTING_PRIMARY_GLOW)
+      setBloomGlow(RESTING_BLOOM_GLOW)
+      return
+    }
+
+    let cancelled = false
+    let primaryTimer: number | null = null
+    let bloomTimer: number | null = null
+    let primaryInhale = Math.random() < 0.7
+    let bloomInhale = !primaryInhale
+
+    const stepPrimary = () => {
+      if (cancelled) return
+      const next = nextPrimaryGlowState(primaryInhale)
+      primaryInhale = !primaryInhale
+      setPrimaryGlow(next)
+      primaryTimer = window.setTimeout(stepPrimary, next.durationMs)
+    }
+
+    const stepBloom = () => {
+      if (cancelled) return
+      const next = nextBloomGlowState(bloomInhale)
+      bloomInhale = !bloomInhale
+      setBloomGlow(next)
+      bloomTimer = window.setTimeout(stepBloom, next.durationMs)
+    }
+
+    // Kick off first organic breath on the next frame so transitions smoothly animate from start
+    const rafId = window.requestAnimationFrame(() => {
+      if (cancelled) return
+      stepPrimary()
+      stepBloom()
+    })
+
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(rafId)
+      if (primaryTimer !== null) window.clearTimeout(primaryTimer)
+      if (bloomTimer !== null) window.clearTimeout(bloomTimer)
+    }
+  }, [tapPhase, tapKey])
+
   // Reveal recorded pass text fields shortly after the panel lands (simulates remote record lookup)
   React.useEffect(() => {
     if (tapPhase !== 'verified' || !passModel || passModel.details.length === 0) {
@@ -265,6 +492,213 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     }, fetchDelayMs)
     return () => window.clearTimeout(timer)
   }, [tapPhase, tapKey, passModel])
+
+  // Dynamically measure available viewport height for the info section and full expanded height
+  const measureDetails = React.useCallback(() => {
+    const dl = detailsListRef.current
+    if (!dl || !passModel || passModel.details.length === 0) {
+      setDetailsMetrics({ collapsedMaxPx: 118, expandedMaxPx: 118, overflows: false })
+      return
+    }
+    const viewportH = typeof window !== 'undefined' ? window.innerHeight : 720
+    const cardH = cardWrapRef.current?.offsetHeight ?? 220
+    const statusH = statusWrapRef.current?.offsetHeight ?? 104
+    const sheetChromeH =
+      (sheetHeaderRef.current?.offsetHeight ?? 48) +
+      (sheetActionRef.current?.offsetHeight ?? 68) +
+      44
+    // Main vertical padding + two flex gaps + details top spacing
+    const layoutOverhead = 116
+    const availableForDetails = Math.max(
+      72,
+      Math.floor(viewportH - cardH - statusH - sheetChromeH - layoutOverhead)
+    )
+    const fullScrollH = dl.scrollHeight
+    const maxViewportExpandedPx = Math.max(
+      availableForDetails + 64,
+      Math.floor(viewportH - sheetChromeH - 56)
+    )
+    const expandedMaxPx = Math.min(fullScrollH, maxViewportExpandedPx)
+    const overflows = fullScrollH > availableForDetails + 6
+    setDetailsMetrics((prev) => {
+      if (
+        prev.collapsedMaxPx === availableForDetails &&
+        prev.expandedMaxPx === expandedMaxPx &&
+        prev.overflows === overflows
+      ) {
+        return prev
+      }
+      return { collapsedMaxPx: availableForDetails, expandedMaxPx, overflows }
+    })
+  }, [passModel])
+
+  React.useEffect(() => {
+    if (!detailsLoaded || !passModel || passModel.details.length === 0) {
+      setDetailsMetrics({ collapsedMaxPx: 118, expandedMaxPx: 118, overflows: false })
+      return
+    }
+    measureDetails()
+    const rafId = window.requestAnimationFrame(measureDetails)
+    const dl = detailsListRef.current
+    let ro: ResizeObserver | null = null
+    if (dl && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measureDetails)
+      ro.observe(dl)
+    }
+    window.addEventListener('resize', measureDetails)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      ro?.disconnect()
+      window.removeEventListener('resize', measureDetails)
+    }
+  }, [detailsLoaded, passModel, locale, measureDetails])
+
+  // Clean up pending slot-unlock timer on unmount
+  React.useEffect(() => {
+    return () => {
+      if (unlockSlotTimerRef.current !== null) {
+        window.clearTimeout(unlockSlotTimerRef.current)
+      }
+    }
+  }, [])
+
+  const canExpandDetails =
+    tapPhase === 'verified' && detailsLoaded && detailsMetrics.overflows
+  const expandTravelPx = Math.max(
+    0,
+    detailsMetrics.expandedMaxPx - detailsMetrics.collapsedMaxPx
+  )
+
+  const lockSlotHeight = React.useCallback(() => {
+    if (unlockSlotTimerRef.current !== null) {
+      window.clearTimeout(unlockSlotTimerRef.current)
+      unlockSlotTimerRef.current = null
+    }
+    if (lockedSlotHeightRef.current === null && sheetSlotRef.current) {
+      const h = sheetSlotRef.current.getBoundingClientRect().height
+      if (h > 0) {
+        lockedSlotHeightRef.current = h
+        setLockedSlotHeight(h)
+      }
+    }
+  }, [])
+
+  const expandSheet = React.useCallback(() => {
+    if (!canExpandDetails) return
+    lockSlotHeight()
+    setDragExtraPx(null)
+    setSheetExpanded(true)
+    if (!showAppFallback) {
+      setChromeVisible(false)
+    }
+  }, [canExpandDetails, lockSlotHeight, showAppFallback])
+
+  const collapseSheet = React.useCallback(() => {
+    setDragExtraPx(null)
+    setSheetExpanded(false)
+    if (unlockSlotTimerRef.current !== null) {
+      window.clearTimeout(unlockSlotTimerRef.current)
+    }
+    unlockSlotTimerRef.current = window.setTimeout(() => {
+      unlockSlotTimerRef.current = null
+      lockedSlotHeightRef.current = null
+      setLockedSlotHeight(null)
+    }, 400)
+  }, [])
+
+  // Allow Escape key to collapse an expanded pass sheet
+  React.useEffect(() => {
+    if (!sheetExpanded) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        collapseSheet()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [sheetExpanded, collapseSheet])
+
+  const handleSheetPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (!canExpandDetails || expandTravelPx <= 0) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest('a, button:not([data-sheet-handle])')) return
+    sheetDragRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      lastY: e.clientY,
+      lastTime: performance.now(),
+      vy: 0,
+      startExpanded: sheetExpanded,
+      active: false,
+      latestExtraPx: sheetExpanded ? expandTravelPx : 0,
+    }
+  }
+
+  const handleSheetPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const drag = sheetDragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    const dyFromStart = drag.startY - e.clientY
+
+    if (!drag.active) {
+      if (Math.abs(dyFromStart) < 6) return
+      drag.active = true
+      suppressHandleClickRef.current = true
+      lockSlotHeight()
+      if (!showAppFallback) {
+        setChromeVisible(false)
+      }
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId)
+      } catch {
+        // Ignore if capture is unavailable
+      }
+    }
+
+    const now = performance.now()
+    const dt = Math.max(1, now - drag.lastTime)
+    drag.vy = (drag.lastY - e.clientY) / dt
+    drag.lastY = e.clientY
+    drag.lastTime = now
+
+    const base = drag.startExpanded ? expandTravelPx : 0
+    const nextExtra = Math.min(expandTravelPx, Math.max(0, base + dyFromStart))
+    drag.latestExtraPx = nextExtra
+    setDragExtraPx(nextExtra)
+  }
+
+  const finishSheetDrag = (e: React.PointerEvent<HTMLElement>) => {
+    const drag = sheetDragRef.current
+    if (!drag || drag.pointerId !== e.pointerId) return
+    sheetDragRef.current = null
+    if (!drag.active) return
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId)
+      }
+    } catch {
+      // Ignore capture release errors
+    }
+
+    const shouldExpand =
+      drag.vy > 0.35
+        ? true
+        : drag.vy < -0.35
+          ? false
+          : drag.startExpanded
+            ? drag.latestExtraPx > expandTravelPx * 0.68
+            : drag.latestExtraPx > expandTravelPx * 0.32
+
+    if (shouldExpand) {
+      expandSheet()
+    } else {
+      collapseSheet()
+    }
+    window.setTimeout(() => {
+      suppressHandleClickRef.current = false
+    }, 0)
+  }
 
   const scheduleChromeAutoHide = React.useCallback(() => {
     if (chromeHideTimerRef.current !== null) {
@@ -282,7 +716,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
 
   // Reveal the top header & bottom "Make Your Own" link on interaction, then auto-hide after inactivity
   React.useEffect(() => {
-    if (tapPhase !== 'verified' || showAppFallback) {
+    if (tapPhase !== 'verified' || showAppFallback || sheetExpanded || dragExtraPx !== null) {
       if (chromeHideTimerRef.current !== null) {
         window.clearTimeout(chromeHideTimerRef.current)
         chromeHideTimerRef.current = null
@@ -292,7 +726,15 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       }
       return
     }
-    const handleInteraction = () => {
+    const handleInteraction = (e: Event) => {
+      if (
+        canExpandDetails &&
+        sheetSlotRef.current &&
+        e.target instanceof Node &&
+        sheetSlotRef.current.contains(e.target)
+      ) {
+        return
+      }
       setChromeVisible(true)
       scheduleChromeAutoHide()
     }
@@ -312,7 +754,14 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         chromeHideTimerRef.current = null
       }
     }
-  }, [tapPhase, showAppFallback, scheduleChromeAutoHide])
+  }, [
+    tapPhase,
+    showAppFallback,
+    sheetExpanded,
+    dragExtraPx,
+    canExpandDetails,
+    scheduleChromeAutoHide,
+  ])
 
   const handleChromePointerEnter = () => {
     chromePinnedRef.current = true
@@ -370,27 +819,46 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
 
   const resetTilt = () => setTilt({ rx: 0, ry: 0 })
 
-  const accentTheme = ACCENT_STYLES[passModel?.accent ?? 'blue'] ?? ACCENT_STYLES.blue
+  const accentPalette = isDark ? DARK_ACCENT_STYLES : LIGHT_ACCENT_STYLES
+  const accentTheme = accentPalette[passModel?.accent ?? 'blue'] ?? accentPalette.blue
   const primaryLaunchUrl = passModel?.payload?.actionUrl ?? getNintendoAppLaunchUrl(platform)
 
   if (!template || !passModel) {
     if (isHydrating) {
       return (
-        <div className="flex min-h-dvh items-center justify-center bg-[#090b10] text-white">
+        <div
+          className={`flex min-h-dvh items-center justify-center ${
+            isDark ? 'bg-[#090b10] text-white' : 'bg-[#f2f3f7] text-[#11131a]'
+          }`}
+        >
           <Loader variant="blue" size="2em" />
         </div>
       )
     }
 
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[#090b10] px-6 text-center text-white">
-        <div className="max-w-sm space-y-4 rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-          <Nfc className="mx-auto h-8 w-8 text-white/50" />
+      <div
+        className={`flex min-h-dvh flex-col items-center justify-center px-6 text-center ${
+          isDark ? 'bg-[#090b10] text-white' : 'bg-[#f2f3f7] text-[#11131a]'
+        }`}
+      >
+        <div
+          className={`max-w-sm space-y-4 rounded-3xl border p-6 backdrop-blur-xl ${
+            isDark
+              ? 'border-white/10 bg-white/5'
+              : 'border-black/[0.08] bg-white/80 shadow-[0_12px_28px_rgba(15,23,42,0.06)]'
+          }`}
+        >
+          <Nfc className={`mx-auto h-8 w-8 ${isDark ? 'text-white/50' : 'text-[#11131a]/45'}`} />
           <h1 className="text-lg font-extrabold">{t('nfcTap.notFoundTitle')}</h1>
-          <p className="text-xs text-white/65">{t('nfcTap.notFoundDescription')}</p>
+          <p className={`text-xs ${isDark ? 'text-white/65' : 'text-[#11131a]/60'}`}>
+            {t('nfcTap.notFoundDescription')}
+          </p>
           <a
             href={buildHashPath({ page: 'home' })}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#090b10] transition-transform hover:scale-[1.02]"
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition-transform hover:scale-[1.02] ${
+              isDark ? 'bg-white text-[#090b10]' : 'bg-[#11131a] text-white'
+            }`}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{t('nfcTap.backToStudio')}</span>
@@ -408,9 +876,22 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const cardCornerRadius = `${cornerWidthPct.toFixed(3)}% / ${cornerHeightPct.toFixed(3)}%`
   const panelCornerRadius = `${cornerWidthPct.toFixed(3)}cqw`
 
+  const isDraggingSheet = dragExtraPx !== null
+  const isSheetElevated = lockedSlotHeight !== null
+  const currentExtraPx =
+    dragExtraPx !== null ? dragExtraPx : sheetExpanded ? expandTravelPx : 0
+  const expandProgress =
+    expandTravelPx > 0 ? Math.min(1, Math.max(0, currentExtraPx / expandTravelPx)) : 0
+  const currentDetailsMaxPx = detailsMetrics.collapsedMaxPx + currentExtraPx
+  const panelBackdropFilter = `blur(${(24 + expandProgress * 16).toFixed(1)}px) saturate(${(100 + expandProgress * 45).toFixed(0)}%)`
+
   return (
     <div
-      className="nfc-tap-root relative flex min-h-dvh flex-col overflow-x-hidden bg-[#090b10] text-white selection:bg-white/20"
+      className={`nfc-tap-root relative flex min-h-dvh flex-col overflow-x-hidden transition-colors duration-300 ${
+        isDark
+          ? 'bg-[#090b10] text-white selection:bg-white/20'
+          : 'nfc-tap-light bg-[#f2f3f7] text-[#11131a] selection:bg-black/10'
+      }`}
       style={
         {
           '--nfc-accent': accentTheme.hex,
@@ -418,27 +899,44 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         } as React.CSSProperties
       }
     >
-      {/* Ambient wallet glow */}
+      {/* Ambient wallet glow — breathes slowly & randomly while loading, then drifts up to a compact top highlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 h-[62vh]"
-        style={{ background: accentTheme.glowBg }}
-      />
-
-      {/* Top-of-screen NFC antenna sensor field (waves radiate down from the top bezel) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[55vh] overflow-hidden"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
       >
-        {tapPhase === 'reading' ? (
-          <React.Fragment key={`waves-${tapKey}`}>
-            <div className="nfc-top-beacon absolute top-0 left-1/2 h-16 w-64 blur-xl" />
-            <span className="nfc-top-wave nfc-top-wave-1" />
-            <span className="nfc-top-wave nfc-top-wave-2" />
-          </React.Fragment>
-        ) : (
-          <span key={`confirm-${tapKey}`} className="nfc-top-confirm-wave" />
-        )}
+        <div
+          className="nfc-ambient-glow absolute -inset-x-20 -top-[38vh] h-[112vh] origin-[50%_35%] will-change-[transform,opacity]"
+          style={{
+            background: accentTheme.glowBg,
+            opacity: primaryGlow.opacity,
+            transform: `translate3d(${primaryGlow.x.toFixed(2)}%, ${primaryGlow.y.toFixed(2)}%, 0) scale(${primaryGlow.scaleX.toFixed(3)}, ${primaryGlow.scaleY.toFixed(3)})`,
+            transition: `transform ${primaryGlow.durationMs}ms ${
+              tapPhase === 'reading'
+                ? 'cubic-bezier(0.45, 0.05, 0.55, 0.95)'
+                : 'cubic-bezier(0.22, 1, 0.36, 1)'
+            }, opacity ${primaryGlow.durationMs}ms ${
+              tapPhase === 'reading'
+                ? 'cubic-bezier(0.45, 0.05, 0.55, 0.95)'
+                : 'cubic-bezier(0.22, 1, 0.36, 1)'
+            }`,
+          }}
+        />
+        <div
+          className="nfc-ambient-glow nfc-ambient-bloom absolute -inset-x-20 -top-[38vh] h-[112vh] origin-[50%_35%] blur-3xl will-change-[transform,opacity]"
+          style={{
+            opacity: bloomGlow.opacity,
+            transform: `translate3d(${bloomGlow.x.toFixed(2)}%, ${bloomGlow.y.toFixed(2)}%, 0) scale(${bloomGlow.scaleX.toFixed(3)}, ${bloomGlow.scaleY.toFixed(3)})`,
+            transition: `transform ${bloomGlow.durationMs}ms ${
+              tapPhase === 'reading'
+                ? 'cubic-bezier(0.45, 0.05, 0.55, 0.95)'
+                : 'cubic-bezier(0.22, 1, 0.36, 1)'
+            }, opacity ${bloomGlow.durationMs}ms ${
+              tapPhase === 'reading'
+                ? 'cubic-bezier(0.45, 0.05, 0.55, 0.95)'
+                : 'cubic-bezier(0.22, 1, 0.36, 1)'
+            }`,
+          }}
+        />
       </div>
 
       {/* Top header — takes 0px until user interacts, then smoothly expands & nudges card down */}
@@ -461,7 +959,11 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             <a
               href={buildHashPath({ page: 'home' })}
               tabIndex={showChrome ? 0 : -1}
-              className="font-heading text-lg font-normal tracking-wide text-white/85 transition-colors hover:text-white"
+              className={`font-heading text-lg font-normal tracking-wide transition-colors ${
+                isDark
+                  ? 'text-white/85 hover:text-white'
+                  : 'text-[#11131a]/80 hover:text-[#11131a]'
+              }`}
             >
               {t('app.title')}
             </a>
@@ -469,7 +971,11 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             <div
               role="group"
               aria-label={t('nav.language')}
-              className="inline-flex items-center gap-0.5 rounded-full bg-white/8 p-1 ring-1 ring-white/10 backdrop-blur-md"
+              className={`inline-flex items-center gap-0.5 rounded-full p-1 ring-1 backdrop-blur-md ${
+                isDark
+                  ? 'bg-white/8 ring-white/10'
+                  : 'bg-black/[0.05] ring-black/[0.08]'
+              }`}
             >
               {SUPPORTED_LOCALES.map((item) => (
                 <button
@@ -480,7 +986,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                   className={`cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors ${
                     locale === item.code
                       ? accentTheme.activePill
-                      : 'text-white/65 hover:text-white'
+                      : isDark
+                        ? 'text-white/65 hover:text-white'
+                        : 'text-[#11131a]/60 hover:text-[#11131a]'
                   }`}
                 >
                   {item.shortLabel}
@@ -492,11 +1000,12 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       </div>
 
       {/* Main Wallet Pass Stage — edge-to-edge until header/footer expand on interaction */}
-      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-between gap-6 px-5 pt-5 pb-6">
+      <main className="relative mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-between gap-6 px-5 pt-5 pb-6">
         {/* Physical Card Showcase — fades in from the top once identity is verified */}
         <div
+          ref={cardWrapRef}
           aria-hidden={tapPhase !== 'verified'}
-          className={`nfc-perspective w-full ${
+          className={`nfc-perspective relative z-10 w-full ${
             tapPhase === 'verified' ? '' : 'pointer-events-none select-none'
           }`}
         >
@@ -511,7 +1020,11 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               onPointerMove={handleCardPointerMove}
               onPointerLeave={resetTilt}
               title={t('nfcTap.tapCardHint')}
-              className={`group relative block w-full cursor-pointer overflow-hidden bg-white/5 ring-1 transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${accentTheme.cardChrome}`}
+              className={`group relative block w-full cursor-pointer overflow-hidden transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 ${
+                isDark
+                  ? 'bg-white/5 focus-visible:ring-white'
+                  : 'bg-black/5 focus-visible:ring-[#11131a]'
+              } ${accentTheme.cardShadow}`}
               style={{
                 aspectRatio: `${template.physicalSizeMm.width} / ${template.physicalSizeMm.height}`,
                 borderRadius: cardCornerRadius,
@@ -522,8 +1035,20 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               }}
             >
               {!imageLoaded && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/5">
-                  <Loader variant={accentTheme.loaderVariant} size="1.8em" />
+                <div
+                  className={`absolute inset-0 flex items-center justify-center ${
+                    isDark ? 'bg-white/5' : 'bg-black/5'
+                  }`}
+                >
+                  <Loader
+                    size="1.8em"
+                    style={
+                      {
+                        '--color': accentTheme.hex,
+                        '--loader-shadow': 'transparent',
+                      } as React.CSSProperties
+                    }
+                  />
                 </div>
               )}
 
@@ -545,68 +1070,38 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                 <div
                   key={`sheen-${tapKey}`}
                   aria-hidden="true"
-                  className="nfc-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                  className={`nfc-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent to-transparent ${
+                    isDark ? 'via-white/45' : 'via-white/60'
+                  }`}
                 />
               )}
-
-              {/* Subtle inner glass edge highlight */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25"
-              />
             </button>
           </div>
         </div>
 
         {/* Apple Pay Contactless Reader Ring -> 360° Confirmation Ring & Checkmark */}
-        <div className="flex flex-col items-center gap-2.5 text-center">
+        <div
+          ref={statusWrapRef}
+          className="relative z-10 flex flex-col items-center gap-2.5 text-center"
+        >
           <div className="relative flex h-14 w-14 items-center justify-center">
             {tapPhase === 'reading' ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className={`nfc-ripple-1 absolute inset-0 rounded-full border ${accentTheme.ring}`}
+              <span className="relative flex h-14 w-14 items-center justify-center">
+                <Loader
+                  size="2.2em"
+                  style={
+                    {
+                      '--color': accentTheme.hex,
+                      '--loader-shadow': 'transparent',
+                    } as React.CSSProperties
+                  }
                 />
-                <span
-                  aria-hidden="true"
-                  className={`nfc-ripple-2 absolute inset-0 rounded-full border ${accentTheme.ring}`}
-                />
-                <span
-                  className={`relative flex h-14 w-14 items-center justify-center rounded-full ring-1 backdrop-blur-md ${accentTheme.readerBg}`}
-                >
-                  <svg
-                    viewBox="0 0 56 56"
-                    fill="none"
-                    className="absolute inset-0 h-full w-full"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="28"
-                      cy="28"
-                      r="24"
-                      stroke="var(--nfc-accent)"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeDasharray="44 110"
-                      className="nfc-reader-spin"
-                    />
-                  </svg>
-                  <Nfc className="relative h-6 w-6" />
-                </span>
-              </>
+              </span>
             ) : (
               <div
                 key={`verified-${tapKey}`}
                 className="relative flex h-14 w-14 items-center justify-center"
               >
-                <span
-                  aria-hidden="true"
-                  className="nfc-confirm-burst absolute inset-0 rounded-full border-2"
-                />
-                <span
-                  aria-hidden="true"
-                  className="nfc-disc-fill absolute inset-[2px] rounded-full"
-                />
                 <svg
                   viewBox="0 0 56 56"
                   fill="none"
@@ -636,10 +1131,18 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           </div>
 
           <div key={`status-${tapKey}-${tapPhase}`} className="nfc-status-fade space-y-0.5">
-            <p className="text-sm font-extrabold tracking-wide text-white">
+            <p
+              className={`text-sm font-extrabold tracking-wide ${
+                isDark ? 'text-white' : 'text-[#11131a]'
+              }`}
+            >
               {tapPhase === 'reading' ? t('nfcTap.statusReading') : t('nfcTap.statusVerified')}
             </p>
-            <p className="text-xs font-medium text-white/55">
+            <p
+              className={`text-xs font-medium ${
+                isDark ? 'text-white/55' : 'text-[#11131a]/55'
+              }`}
+            >
               {tapPhase === 'reading'
                 ? t('nfcTap.statusHoldNear')
                 : `${t('nfcTap.checkedInAt', { time: formatTapTime(tapTime, locale) })}`}
@@ -647,122 +1150,247 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           </div>
         </div>
 
+        {/* Transparent click-outside overlay when expanded — tap outside to collapse */}
+        {canExpandDetails && sheetExpanded && (
+          <div
+            aria-hidden="true"
+            onClick={collapseSheet}
+            className="fixed inset-0 z-20"
+          />
+        )}
+
         {/* Wallet-style Pass Details & "Top Up / Launch App" Action Sheet anchored near bottom */}
-        <div className="w-full [container-type:inline-size]">
+        <div
+          ref={sheetSlotRef}
+          className="relative z-30 w-full [container-type:inline-size]"
+          style={lockedSlotHeight !== null ? { height: `${lockedSlotHeight}px` } : undefined}
+        >
           <section
             key={tapPhase === 'verified' ? `sheet-${tapKey}` : 'sheet-hidden'}
             aria-hidden={tapPhase !== 'verified'}
-            className={`w-full rounded-[14px] border bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl ${accentTheme.sheetBorder} ${
+            onPointerDown={handleSheetPointerDown}
+            onPointerMove={handleSheetPointerMove}
+            onPointerUp={finishSheetDrag}
+            onPointerCancel={finishSheetDrag}
+            className={`w-full overflow-hidden rounded-[14px] px-5 pb-5 ${
+              isDark
+                ? 'bg-white/[0.06] shadow-[0_24px_56px_rgba(0,0,0,0.85),0_8px_22px_rgba(0,0,0,0.6),0_0_36px_rgba(var(--nfc-accent-rgb),0.14)]'
+                : 'bg-white/75 shadow-[0_12px_32px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.04),0_0_24px_rgba(var(--nfc-accent-rgb),0.06)]'
+            } ${canExpandDetails ? 'pt-2.5' : 'pt-5'} ${
+              isSheetElevated ? 'absolute inset-x-0 bottom-0' : 'relative'
+            } ${
               tapPhase === 'verified'
                 ? 'nfc-sheet-enter'
                 : 'pointer-events-none opacity-0 select-none'
             }`}
-            style={{ borderRadius: panelCornerRadius }}
+            style={{
+              borderRadius: panelCornerRadius,
+              backdropFilter: panelBackdropFilter,
+              WebkitBackdropFilter: panelBackdropFilter,
+            }}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-xs font-bold tracking-wider text-white/55 uppercase">
-                  {orgName}
-                </p>
-                <h1 className="truncate text-lg font-extrabold text-white">{cardName}</h1>
-              </div>
+            {/* Subtle frosted tint on the panel itself so covered content stays softly blurred & readable */}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 rounded-[inherit] ${
+                isDark ? 'bg-[#0d1018]/62' : 'bg-white/68'
+              } ${
+                isDraggingSheet
+                  ? ''
+                  : 'transition-opacity duration-350 ease-out motion-reduce:transition-none'
+              }`}
+              style={{ opacity: expandProgress }}
+            />
 
-              <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 ${accentTheme.badge}`}
-              >
-                <Nfc className="h-3 w-3" />
-                <span>{t('nfcTap.passBadge')}</span>
-              </span>
-            </div>
+            <div className="relative z-10">
+              {canExpandDetails && (
+                <button
+                  type="button"
+                  data-sheet-handle="true"
+                  onClick={() => {
+                    if (suppressHandleClickRef.current) {
+                      suppressHandleClickRef.current = false
+                      return
+                    }
+                    if (sheetExpanded) collapseSheet()
+                    else expandSheet()
+                  }}
+                  aria-expanded={sheetExpanded}
+                  aria-label={
+                    sheetExpanded ? t('nfcTap.collapseDetails') : t('nfcTap.expandDetails')
+                  }
+                  className={`mx-auto mb-2 flex w-full cursor-grab items-center justify-center rounded-lg py-1 touch-none active:cursor-grabbing focus:outline-none focus-visible:ring-2 ${
+                    isDark ? 'focus-visible:ring-white/40' : 'focus-visible:ring-black/30'
+                  }`}
+                >
+                  <span
+                    className={`h-1 w-9 rounded-full transition-colors ${
+                      isDark
+                        ? 'bg-white/30 hover:bg-white/50'
+                        : 'bg-black/20 hover:bg-black/35'
+                    }`}
+                  />
+                </button>
+              )}
 
-            {/* Optional recorded card text fields — expand in shortly after the panel lands */}
-            {passModel.details.length > 0 && (
               <div
-                aria-hidden={!detailsLoaded}
-                className={`grid transition-[grid-template-rows,opacity] duration-400 ease-out motion-reduce:transition-none ${
-                  detailsLoaded
-                    ? 'grid-rows-[1fr] opacity-100'
-                    : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
+                ref={sheetHeaderRef}
+                className={`flex items-start justify-between gap-3 ${
+                  canExpandDetails ? 'touch-none select-none' : ''
                 }`}
               >
-                <div className="overflow-hidden">
-                  <div className="pt-3.5">
-                    <dl className="nfc-details-scroll max-h-[min(11.5rem,24dvh)] divide-y divide-white/8 overflow-y-auto overscroll-contain border-y border-white/10 py-0.5 pr-1">
-                      {passModel.details.map((row, index) => (
-                        <div
-                          key={row.id}
-                          className={`flex items-baseline justify-between gap-4 py-1.5 text-xs ${
-                            detailsLoaded ? 'nfc-detail-row' : 'opacity-0'
-                          }`}
-                          style={
-                            detailsLoaded
-                              ? { animationDelay: `${60 + index * 45}ms` }
-                              : undefined
-                          }
-                        >
-                          <dt className="shrink-0 font-semibold text-white/50">
-                            {getLocalizedText(row.label, locale)}
-                          </dt>
-                          <dd className="min-w-0 text-right font-bold break-words text-white/95">
-                            {row.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
+                <div className="min-w-0 space-y-0.5">
+                  <p
+                    className={`text-xs font-bold tracking-wider uppercase ${
+                      isDark ? 'text-white/55' : 'text-[#11131a]/50'
+                    }`}
+                  >
+                    {orgName}
+                  </p>
+                  <h1
+                    className={`truncate text-lg font-extrabold ${
+                      isDark ? 'text-white' : 'text-[#11131a]'
+                    }`}
+                  >
+                    {cardName}
+                  </h1>
+                </div>
+
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${accentTheme.badge}`}
+                >
+                  <Nfc className="h-3 w-3" />
+                  <span>{t('nfcTap.passBadge')}</span>
+                </span>
+              </div>
+
+              {/* Optional recorded card text fields — expand in shortly after the panel lands */}
+              {passModel.details.length > 0 && (
+                <div
+                  aria-hidden={!detailsLoaded}
+                  className={`grid transition-[grid-template-rows,opacity] duration-400 ease-out motion-reduce:transition-none ${
+                    detailsLoaded
+                      ? 'grid-rows-[1fr] opacity-100'
+                      : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="pt-3.5">
+                      <dl
+                        ref={detailsListRef}
+                        className={`divide-y border-y py-0.5 ${
+                          isDark
+                            ? 'divide-white/8 border-white/10'
+                            : 'divide-black/[0.07] border-black/[0.09]'
+                        } ${
+                          canExpandDetails
+                            ? `overflow-hidden touch-none select-none ${
+                                expandProgress < 0.15 ? 'nfc-details-fade-mask' : ''
+                              } ${
+                                isDraggingSheet
+                                  ? ''
+                                  : 'transition-[max-height] duration-380 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                              }`
+                            : ''
+                        }`}
+                        style={
+                          canExpandDetails
+                            ? { maxHeight: `${Math.round(currentDetailsMaxPx)}px` }
+                            : undefined
+                        }
+                      >
+                        {passModel.details.map((row, index) => (
+                          <div
+                            key={row.id}
+                            className={`flex items-baseline justify-between gap-4 py-1.5 text-xs ${
+                              detailsLoaded ? 'nfc-detail-row' : 'opacity-0'
+                            }`}
+                            style={
+                              detailsLoaded
+                                ? { animationDelay: `${60 + index * 45}ms` }
+                                : undefined
+                            }
+                          >
+                            <dt
+                              className={`shrink-0 font-semibold ${
+                                isDark ? 'text-white/50' : 'text-[#11131a]/50'
+                              }`}
+                            >
+                              {getLocalizedText(row.label, locale)}
+                            </dt>
+                            <dd
+                              className={`min-w-0 text-right font-bold break-words ${
+                                isDark ? 'text-white/95' : 'text-[#11131a]/90'
+                              }`}
+                            >
+                              {row.value}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* Primary Wallet-style button (launches Nintendo Switch App) */}
-            <div className="pt-4">
-              <a
-                href={primaryLaunchUrl}
-                tabIndex={tapPhase === 'verified' ? 0 : -1}
-                target={platform === 'desktop' ? '_blank' : undefined}
-                rel={platform === 'desktop' ? 'noreferrer' : undefined}
-                onClick={() => {
-                  setShowAppFallback(true)
-                  setChromeVisible(true)
-                }}
-                className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-extrabold transition-all active:scale-[0.98] ${accentTheme.button}`}
-              >
-                <Smartphone className="h-4 w-4 shrink-0" />
-                <span>{t('nfcTap.launchNintendoApp')}</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80" />
-              </a>
+              {/* Primary Wallet-style button (launches Nintendo Switch App) */}
+              <div ref={sheetActionRef} className="pt-4">
+                <a
+                  href={primaryLaunchUrl}
+                  tabIndex={tapPhase === 'verified' ? 0 : -1}
+                  target={platform === 'desktop' ? '_blank' : undefined}
+                  rel={platform === 'desktop' ? 'noreferrer' : undefined}
+                  onClick={() => {
+                    setShowAppFallback(true)
+                    setChromeVisible(true)
+                  }}
+                  className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-extrabold transition-all active:scale-[0.98] ${accentTheme.button}`}
+                >
+                  <Smartphone className="h-4 w-4 shrink-0" />
+                  <span>{t('nfcTap.launchNintendoApp')}</span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80" />
+                </a>
 
-              <div
-                aria-hidden={!showAppFallback}
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-                  showAppFallback
-                    ? 'grid-rows-[1fr] opacity-100'
-                    : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
-                }`}
-              >
-                <div className="overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2.5 text-[11px] font-semibold text-white/55">
-                    <a
-                      href={NSO_APP_STORE_URL}
-                      tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`inline-flex items-center gap-0.5 text-white/80 underline underline-offset-2 transition-colors ${accentTheme.linkHover}`}
+                <div
+                  aria-hidden={!showAppFallback}
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                    showAppFallback
+                      ? 'grid-rows-[1fr] opacity-100'
+                      : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div
+                      className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2.5 text-[11px] font-semibold ${
+                        isDark ? 'text-white/55' : 'text-[#11131a]/50'
+                      }`}
                     >
-                      <span>App Store</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                    <span aria-hidden="true">·</span>
-                    <a
-                      href={NSO_PLAY_STORE_URL}
-                      tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`inline-flex items-center gap-0.5 text-white/80 underline underline-offset-2 transition-colors ${accentTheme.linkHover}`}
-                    >
-                      <span>Google Play</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                      <a
+                        href={NSO_APP_STORE_URL}
+                        tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center gap-0.5 underline underline-offset-2 transition-colors ${
+                          isDark ? 'text-white/80' : 'text-[#11131a]/75'
+                        } ${accentTheme.linkHover}`}
+                      >
+                        <span>App Store</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                      <span aria-hidden="true">·</span>
+                      <a
+                        href={NSO_PLAY_STORE_URL}
+                        tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center gap-0.5 underline underline-offset-2 transition-colors ${
+                          isDark ? 'text-white/80' : 'text-[#11131a]/75'
+                        } ${accentTheme.linkHover}`}
+                      >
+                        <span>Google Play</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -791,7 +1419,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             <a
               href={buildHashPath({ page: 'editor', templateId: template.id })}
               tabIndex={showChrome ? 0 : -1}
-              className={`inline-flex items-center gap-1 text-xs font-medium text-white/40 transition-colors ${accentTheme.linkHover}`}
+              className={`inline-flex items-center gap-1 text-xs font-medium transition-colors ${
+                isDark ? 'text-white/40' : 'text-[#11131a]/45'
+              } ${accentTheme.linkHover}`}
             >
               <span>{t('nfcTap.customizeOwn')}</span>
               <ArrowUpRight className="h-3 w-3" />

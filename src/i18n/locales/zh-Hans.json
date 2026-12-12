@@ -388,6 +388,8 @@
     "commErrorOk": "OK",
     "checkedInAt": "{time} 已感应",
     "tapCardHint": "点击卡片重播动画",
+    "expandDetails": "展开卡片信息",
+    "collapseDetails": "收起卡片信息",
     "launchNintendoApp": "打开 Nintendo Switch App",
     "customizeOwn": "制作我的证件",
     "notFoundTitle": "未找到通行证",
