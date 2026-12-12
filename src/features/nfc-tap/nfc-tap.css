@@ -147,7 +147,42 @@
   mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
-/* Dark surface override for splatoon-ui DialogContent (matches Splatoon 3 comm error popup) */
+@keyframes nfcCommErrorFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes nfcCommErrorFadeInDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Dark surface & 75% black Gaussian-blurred backdrop for Splatoon 3 comm error popup */
+body:has(.nfc-comm-error-dialog) [data-slot='dialog-overlay'] {
+  background-color: rgba(0, 0, 0, 0.75) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  backdrop-filter: blur(14px) !important;
+  animation: nfcCommErrorFadeIn 200ms ease-out both !important;
+}
+
+.nfc-comm-error-dialog[data-slot='dialog-content'] {
+  box-shadow: none !important;
+}
+
+.nfc-comm-error-dialog > * {
+  animation: nfcCommErrorFadeInDown 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .nfc-comm-error-dialog [data-slot='paper-tear-edge'] path {
   fill: #1c1e26;
 }
@@ -166,7 +201,9 @@
   .nfc-sheen,
   .nfc-status-fade,
   .nfc-sheet-enter,
-  .nfc-detail-row {
+  .nfc-detail-row,
+  body:has(.nfc-comm-error-dialog) [data-slot='dialog-overlay'],
+  .nfc-comm-error-dialog > * {
     animation: none !important;
   }
 
