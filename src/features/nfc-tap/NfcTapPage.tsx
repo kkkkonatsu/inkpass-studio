@@ -1121,7 +1121,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                 />
               )}
 
-              {/* Holographic sheen sweep on reveal */}
+              {/* Holographic sheen sweep on reveal (disabled for now; uncomment to re-enable)
               {tapPhase === 'verified' && (
                 <div
                   key={`sheen-${tapKey}`}
@@ -1131,6 +1131,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                   }`}
                 />
               )}
+              */}
             </button>
           </div>
         </div>
