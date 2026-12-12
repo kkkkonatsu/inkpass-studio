@@ -135,7 +135,7 @@ const READING_MAX_MS = 1050
 /** Splatoon 3 Easter egg: 15% of taps trigger "A communication error has occurred." */
 const COMM_ERROR_CHANCE = 0.15
 /** Auto-hide delay for the top header & bottom studio link after inactivity */
-const CHROME_AUTO_HIDE_MS = 1500
+const CHROME_AUTO_HIDE_MS = 2000
 
 function formatTapTime(date: Date, locale: Locale): string {
   try {
@@ -175,6 +175,47 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     () => (template ? resolveTapPass(template, query, entry?.assetOverrides) : null),
     [template, query, entry?.assetOverrides]
   )
+
+  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the dark Wallet surface
+  React.useEffect(() => {
+    const html = document.documentElement
+    const body = document.body
+    const prevHtmlBg = html.style.backgroundColor
+    const prevBodyBg = body.style.backgroundColor
+    const prevColorScheme = html.style.colorScheme
+    const prevOverscroll = body.style.overscrollBehaviorY
+
+    html.style.backgroundColor = '#090b10'
+    body.style.backgroundColor = '#090b10'
+    html.style.colorScheme = 'dark'
+    body.style.overscrollBehaviorY = 'none'
+
+    let themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
+    const createdMeta = !themeMeta
+    const prevThemeColor = themeMeta?.getAttribute('content') ?? null
+    if (!themeMeta) {
+      themeMeta = document.createElement('meta')
+      themeMeta.name = 'theme-color'
+      document.head.appendChild(themeMeta)
+    }
+    themeMeta.setAttribute('content', '#090b10')
+
+    return () => {
+      html.style.backgroundColor = prevHtmlBg
+      body.style.backgroundColor = prevBodyBg
+      html.style.colorScheme = prevColorScheme
+      body.style.overscrollBehaviorY = prevOverscroll
+      if (createdMeta) {
+        themeMeta?.remove()
+      } else if (themeMeta) {
+        if (prevThemeColor === null) {
+          themeMeta.removeAttribute('content')
+        } else {
+          themeMeta.setAttribute('content', prevThemeColor)
+        }
+      }
+    }
+  }, [])
 
   // Replay the Apple Pay top-sensor reader -> verified (or rare Splatoon 3 comm error dialog!) on mount or tap
   React.useEffect(() => {
@@ -343,7 +384,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
 
   return (
     <div
-      className="relative flex min-h-dvh flex-col overflow-x-hidden bg-[#090b10] text-white selection:bg-white/20"
+      className="nfc-tap-root relative flex min-h-dvh flex-col overflow-x-hidden bg-[#090b10] text-white selection:bg-white/20"
       style={
         {
           '--nfc-accent': accentTheme.hex,

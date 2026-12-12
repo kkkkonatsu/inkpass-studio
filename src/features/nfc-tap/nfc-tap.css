@@ -1,5 +1,11 @@
 /* Self-contained Apple Pay-inspired top-sensor NFC animations */
 
+.nfc-tap-root {
+  -webkit-tap-highlight-color: transparent;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* 1. Top-edge NFC sensor waves radiating downward from the top bezel */
 @keyframes nfcTopBeaconPulse {
   0%,
