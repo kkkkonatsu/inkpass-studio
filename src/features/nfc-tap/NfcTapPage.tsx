@@ -19,7 +19,7 @@ import {
   NSO_APP_STORE_URL,
   NSO_PLAY_STORE_URL,
 } from './app-launcher'
-import { resolveTapPass } from './tap-pass'
+import { DEFAULT_COMM_ERROR_RATE, resolveTapPass } from './tap-pass'
 import './nfc-tap.css'
 
 interface NfcTapPageProps {
@@ -132,8 +132,6 @@ const ACCENT_STYLES: Record<string, AccentStyle> = {
 
 const READING_MIN_MS = 480
 const READING_MAX_MS = 1050
-/** Splatoon 3 Easter egg: 15% of taps trigger "A communication error has occurred." */
-const COMM_ERROR_CHANCE = 0.15
 /** Auto-hide delay for the top header & bottom studio link after inactivity */
 const CHROME_AUTO_HIDE_MS = 2000
 /** Physical IC card (ISO/IEC 7810 ID-1 / CR80) corner radius in millimeters */
@@ -223,7 +221,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     }
   }, [])
 
-  // Replay the Apple Pay top-sensor reader -> verified (or rare Splatoon 3 comm error dialog!) on mount or tap
+  const commErrorRate = passModel?.commErrorRate ?? DEFAULT_COMM_ERROR_RATE
+
+  // Replay the Apple Pay top-sensor reader -> verified (or Splatoon 3 comm error dialog!) on mount or tap
   React.useEffect(() => {
     setTapPhase('reading')
     setCommErrorOpen(false)
@@ -233,7 +233,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     const readingDurationMs =
       READING_MIN_MS + Math.floor(Math.random() * (READING_MAX_MS - READING_MIN_MS + 1))
     const timer = window.setTimeout(() => {
-      const isCommError = Math.random() < COMM_ERROR_CHANCE
+      const isCommError = commErrorRate > 0 && Math.random() < commErrorRate / 100
       if (isCommError) {
         setCommErrorOpen(true)
       } else {
@@ -249,7 +249,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       }
     }, readingDurationMs)
     return () => window.clearTimeout(timer)
-  }, [templateId, tapKey])
+  }, [templateId, tapKey, commErrorRate])
 
   // Reveal recorded pass text fields shortly after the panel lands (simulates remote record lookup)
   React.useEffect(() => {

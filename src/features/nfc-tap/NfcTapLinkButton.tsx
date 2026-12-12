@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Check, Copy, ExternalLink, Nfc } from 'lucide-react'
+import { Check, ChevronDown, Copy, ExternalLink, Nfc } from 'lucide-react'
 import { Button } from 'splatoon-ui/button'
 import {
   Dialog,
@@ -17,6 +17,7 @@ import {
 } from '@/templates/schema'
 import {
   buildNfcTapUrl,
+  DEFAULT_COMM_ERROR_RATE,
   encodeTapTextData,
   estimateNdefUrlBytes,
   getNfcChipFit,
@@ -55,6 +56,8 @@ export function NfcTapLinkButton({
   const { locale, t } = useI18n()
   const [open, setOpen] = React.useState(false)
   const [includeCardInfo, setIncludeCardInfo] = React.useState(false)
+  const [commErrorRate, setCommErrorRate] = React.useState(DEFAULT_COMM_ERROR_RATE)
+  const [advancedOpen, setAdvancedOpen] = React.useState(false)
   const [excludedFieldIds, setExcludedFieldIds] = React.useState<Set<string>>(() => new Set())
   const [copied, setCopied] = React.useState(false)
   const [nfcStatus, setNfcStatus] = React.useState<'idle' | 'writing' | 'written' | 'error'>('idle')
@@ -87,10 +90,16 @@ export function NfcTapLinkButton({
   }, [filledFields, excludedFieldIds])
 
   const encodedQuery = React.useMemo(() => {
-    if (!includeCardInfo || selectedFieldIds.size === 0) return undefined
-    const token = encodeTapTextData(template, values, selectedFieldIds)
-    return token ? `d=${token}` : undefined
-  }, [includeCardInfo, selectedFieldIds, template, values])
+    const parts: string[] = []
+    if (includeCardInfo && selectedFieldIds.size > 0) {
+      const token = encodeTapTextData(template, values, selectedFieldIds)
+      if (token) parts.push(`d=${token}`)
+    }
+    if (commErrorRate !== DEFAULT_COMM_ERROR_RATE) {
+      parts.push(`e=${commErrorRate}`)
+    }
+    return parts.length > 0 ? parts.join('&') : undefined
+  }, [includeCardInfo, commErrorRate, selectedFieldIds, template, values])
 
   if (!isBuiltIn) return null
 
@@ -231,6 +240,86 @@ export function NfcTapLinkButton({
                     {t('nfcTap.noCardTextYet')}
                   </p>
                 ))}
+
+              <div className="border-t border-chaos-black/10 pt-2">
+                <button
+                  type="button"
+                  aria-expanded={advancedOpen}
+                  onClick={() => setAdvancedOpen((prev) => !prev)}
+                  className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-bold text-chaos-black/60 transition-colors hover:text-chaos-black"
+                >
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      advancedOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                  <span>{t('nfcTap.advancedOptions')}</span>
+                </button>
+
+                {advancedOpen && (
+                  <div className="mt-2.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="nfc-comm-error-rate"
+                        className="text-xs font-extrabold text-chaos-black"
+                      >
+                        {t('nfcTap.commErrorChanceLabel')}
+                      </label>
+                      <span className="rounded bg-chaos-black/8 px-2 py-0.5 font-mono text-[10px] font-extrabold text-chaos-black/80">
+                        {commErrorRate === 0
+                          ? `0% · ${t('nfcTap.commErrorOff')}`
+                          : commErrorRate === DEFAULT_COMM_ERROR_RATE
+                            ? `${commErrorRate}% · ${t('nfcTap.commErrorDefault')}`
+                            : `${commErrorRate}%`}
+                      </span>
+                    </div>
+
+                    <input
+                      id="nfc-comm-error-rate"
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={commErrorRate}
+                      onChange={(e) => {
+                        setCommErrorRate(Number(e.target.value))
+                        setCopied(false)
+                        setNfcStatus('idle')
+                      }}
+                      className="w-full cursor-pointer accent-blue"
+                    />
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {[0, DEFAULT_COMM_ERROR_RATE, 50, 100].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => {
+                            setCommErrorRate(preset)
+                            setCopied(false)
+                            setNfcStatus('idle')
+                          }}
+                          className={`cursor-pointer rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold transition-colors ${
+                            commErrorRate === preset
+                              ? 'border-blue bg-blue text-white'
+                              : 'border-chaos-black/20 bg-white text-chaos-black/65 hover:border-chaos-black/40'
+                          }`}
+                        >
+                          {preset === 0
+                            ? `0% (${t('nfcTap.commErrorOff')})`
+                            : preset === DEFAULT_COMM_ERROR_RATE
+                              ? `${preset}% (${t('nfcTap.commErrorDefault')})`
+                              : `${preset}%`}
+                        </button>
+                      ))}
+                    </div>
+
+                    <p className="text-[11px] leading-snug text-chaos-black/60">
+                      {t('nfcTap.commErrorChanceHint')}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="space-y-1.5">

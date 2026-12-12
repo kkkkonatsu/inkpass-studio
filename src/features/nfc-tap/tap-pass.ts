@@ -19,6 +19,8 @@ export interface TapPassDetailRow {
  * Forward-compatible payload contract for personalized NFC cards (`#/tap/<id>?d=1.<base64url>`).
  * Generic URLs omit query data (`null`) and render the template's default pass without personal fields.
  */
+export const DEFAULT_COMM_ERROR_RATE = 15
+
 export interface TapPassPayload {
   version: number
   /** Optional custom field values packed into the NFC link */
@@ -27,6 +29,8 @@ export interface TapPassPayload {
   actionUrl?: string
   /** Optional hosted avatar image URL */
   photoUrl?: string
+  /** Optional custom probability (0–100%) for the Splatoon 3 communication error Easter egg (`?e=0..100`) */
+  commErrorRate?: number
 }
 
 export interface TapPassModel {
@@ -37,6 +41,8 @@ export interface TapPassModel {
   payload: TapPassPayload | null
   /** Localized key-value text rows decoded from the link for display in the pass details panel */
   details: TapPassDetailRow[]
+  /** Probability (0–100%) of the Splatoon 3 communication error Easter egg (default 15) */
+  commErrorRate: number
 }
 
 export type NfcChipFit = 'ntag213' | 'ntag215' | 'ntag216' | 'too-large'
@@ -160,11 +166,21 @@ export function decodeTapQuery(
       actionUrl = customAction
     }
 
-    if (!values && !actionUrl) return null
+    let commErrorRate: number | undefined
+    const rawRate = params.get('e')?.trim()
+    if (rawRate && /^\d{1,3}$/.test(rawRate)) {
+      const parsed = Number(rawRate)
+      if (parsed >= 0 && parsed <= 100) {
+        commErrorRate = parsed
+      }
+    }
+
+    if (!values && !actionUrl && commErrorRate === undefined) return null
     return {
       version: 1,
       ...(values ? { values } : {}),
       ...(actionUrl ? { actionUrl } : {}),
+      ...(commErrorRate !== undefined ? { commErrorRate } : {}),
     }
   } catch {
     return null
@@ -204,12 +220,13 @@ export function resolveTapPass(
   }
 
   return {
-    mode: payload ? 'custom' : 'generic',
+    mode: payload?.values || payload?.actionUrl ? 'custom' : 'generic',
     template,
     cardImageUrl,
     accent: template.themeAccent ?? 'blue',
     payload,
     details,
+    commErrorRate: payload?.commErrorRate ?? DEFAULT_COMM_ERROR_RATE,
   }
 }
 

@@ -95,6 +95,25 @@ describe('NFC Tap plugin', () => {
 
     // All-empty values produce an empty token (generic link)
     expect(encodeTapTextData(grizzco, {})).toBe('')
+
+    // Comm error Easter egg defaults to 15%, customizable via `?e=0..100`
+    expect(resolveTapPass(grizzco).commErrorRate).toBe(15)
+    const noEasterEgg = resolveTapPass(grizzco, 'e=0')
+    expect(noEasterEgg.mode).toBe('generic')
+    expect(noEasterEgg.commErrorRate).toBe(0)
+
+    const alwaysError = resolveTapPass(grizzco, 'e=100')
+    expect(alwaysError.mode).toBe('generic')
+    expect(alwaysError.commErrorRate).toBe(100)
+
+    // Invalid or out-of-range values fall back to default 15%
+    expect(resolveTapPass(grizzco, 'e=150').commErrorRate).toBe(15)
+    expect(resolveTapPass(grizzco, 'e=abc').commErrorRate).toBe(15)
+
+    const customHalfError = resolveTapPass(grizzco, `d=${token}&e=50`)
+    expect(customHalfError.mode).toBe('custom')
+    expect(customHalfError.commErrorRate).toBe(50)
+    expect(customHalfError.details.length).toBe(4)
   })
 
   it('picks the right Nintendo Switch App launcher URL per platform', () => {

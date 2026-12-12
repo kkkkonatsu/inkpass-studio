@@ -3,6 +3,7 @@ export { NfcTapPage } from './NfcTapPage'
 export {
   buildNfcTapUrl,
   decodeTapQuery,
+  DEFAULT_COMM_ERROR_RATE,
   encodeTapTextData,
   estimateNdefUrlBytes,
   getNfcChipFit,
