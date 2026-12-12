@@ -105,24 +105,26 @@ export function EditorPage({ templateId }: EditorPageProps) {
     <Section size="md" backgroundClassName="bg-white" textClassName="text-chaos-black" pattern="chip-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
         {/* Top utility links row */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
           <a
             href={buildHashPath({ page: 'home' })}
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline"
+            className="inline-flex min-w-0 items-center gap-1.5 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t('editor.backToTemplates')}</span>
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t('editor.backToTemplates')}</span>
           </a>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <NfcTapLinkButton template={template} values={values} isBuiltIn={!entry?.isImported} />
 
             <a
               href={buildHashPath({ page: 'designer', templateId: template.id })}
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline"
+              aria-label={t('editor.editInDesigner')}
+              title={t('editor.editInDesigner')}
+              className="inline-flex items-center gap-1.5 p-1 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline sm:p-0"
             >
-              <Wrench className="h-4 w-4" />
-              <span>{t('editor.editInDesigner')}</span>
+              <Wrench className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">{t('editor.editInDesigner')}</span>
             </a>
           </div>
         </div>

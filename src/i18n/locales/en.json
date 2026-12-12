@@ -361,7 +361,7 @@
   "nfcTap": {
     "openLinkModal": "NFC Tap Link",
     "modalTitle": "NFC Card Tap Link",
-    "modalDescription": "Write this link to an NFC chip inside your printed card. Tapping it on a phone opens a Wallet-style pass screen with a quick launcher for the Nintendo Switch App.",
+    "modalDescription": "Write this link to an NFC chip inside your printed card. Tapping it on a phone opens an interactive digital pass with a quick launcher for the Nintendo Switch App.",
     "includeCardInfo": "Include card text in NFC link",
     "includeCardInfoHint": "Shows your selected text fields in the pass panel when tapped. Leave off for a generic template link.",
     "noCardTextYet": "Fill in text fields in the editor first to include them in the link.",

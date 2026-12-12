@@ -361,7 +361,7 @@
   "nfcTap": {
     "openLinkModal": "NFC 刷卡链接",
     "modalTitle": "NFC 实体卡链接",
-    "modalDescription": "将此链接写入实体 NFC 卡后，用手机贴近卡片即可弹出类似 Apple Pay / 钱包的刷卡动画页面，并一键启动 Nintendo Switch App。",
+    "modalDescription": "将此链接写入实体 NFC 卡后，用手机贴近卡片即可打开交互式数字通行证页面，并一键启动 Nintendo Switch App。",
     "includeCardInfo": "在链接中写入卡片文字信息",
     "includeCardInfoHint": "刷卡时会在下方卡片面板中列出已勾选的文字信息；关闭则仅生成通用模板链接。",
     "noCardTextYet": "请先在编辑器中填写文字字段，再将其写入链接。",

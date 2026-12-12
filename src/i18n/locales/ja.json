@@ -361,7 +361,7 @@
   "nfcTap": {
     "openLinkModal": "NFCタッチリンク",
     "modalTitle": "NFCカード用リンク",
-    "modalDescription": "印刷したNFCカードにこのURLを書き込むと、スマホにかざしたときにウォレット風のタッチ画面と「Nintendo Switch App」起動ボタンが表示されます。",
+    "modalDescription": "印刷したNFCカードにこのURLを書き込むと、スマホにかざしたときにインタラクティブなデジタルパス画面と「Nintendo Switch App」起動ボタンが表示されます。",
     "includeCardInfo": "カードの文字情報をリンクに含める",
     "includeCardInfoHint": "タッチ時の下部パネルに選択した文字項目を表示します。オフにすると汎用テンプレートリンクになります。",
     "noCardTextYet": "リンクに含めるには、先にエディターで文字項目を入力してください。",

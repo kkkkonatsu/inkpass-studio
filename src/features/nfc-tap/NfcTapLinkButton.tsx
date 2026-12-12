@@ -155,6 +155,8 @@ export function NfcTapLinkButton({
     <>
       <button
         type="button"
+        aria-label={t('nfcTap.openLinkModal')}
+        title={t('nfcTap.openLinkModal')}
         onClick={() => {
           setNfcStatus('idle')
           setCopied(false)
@@ -162,7 +164,7 @@ export function NfcTapLinkButton({
         }}
         className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-bold text-chaos-black/65 underline-offset-4 transition-colors hover:text-blue hover:underline"
       >
-        <Nfc className="h-4 w-4" />
+        <Nfc className="h-4 w-4 shrink-0" />
         <span>{t('nfcTap.openLinkModal')}</span>
       </button>
 
