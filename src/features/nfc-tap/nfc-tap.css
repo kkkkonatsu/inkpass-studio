@@ -92,19 +92,19 @@
 
 .nfc-ambient-bloom {
   background: radial-gradient(
-    ellipse 58% 36% at 50% 38%,
-    rgba(var(--nfc-accent-rgb), 0.38) 0%,
-    rgba(var(--nfc-accent-rgb), 0.12) 48%,
-    transparent 74%
+    circle at 50% 50%,
+    rgba(var(--nfc-accent-rgb), 0.34) 0%,
+    rgba(var(--nfc-accent-rgb), 0.1) 44%,
+    transparent 70%
   );
 }
 
 .nfc-tap-light .nfc-ambient-bloom {
   background: radial-gradient(
-    ellipse 58% 36% at 50% 38%,
-    rgba(var(--nfc-accent-rgb), 0.24) 0%,
-    rgba(var(--nfc-accent-rgb), 0.08) 48%,
-    transparent 74%
+    circle at 50% 50%,
+    rgba(var(--nfc-accent-rgb), 0.22) 0%,
+    rgba(var(--nfc-accent-rgb), 0.06) 44%,
+    transparent 70%
   );
 }
 

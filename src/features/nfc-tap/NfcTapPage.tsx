@@ -30,6 +30,9 @@ interface NfcTapPageProps {
 interface AccentStyle {
   hex: string
   rgb: string
+  pageBg: string
+  panelBg: string
+  panelExpandedBg: string
   glowBg: string
   cardShadow: string
   badge: string
@@ -42,8 +45,11 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
   orange: {
     hex: '#ff6a33',
     rgb: '242, 86, 38',
+    pageBg: '#14100f',
+    panelBg: 'bg-[#241c1a]/78',
+    panelExpandedBg: 'bg-[#1d1614]/72',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(242, 86, 38, 0.38) 0%, rgba(201, 56, 27, 0.14) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(242, 86, 38, 0.42) 0%, rgba(201, 56, 27, 0.16) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(242,86,38,0.24)]',
     badge: 'bg-orange-500/18 text-orange-300',
@@ -54,8 +60,11 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
   blue: {
     hex: '#5578ff',
     rgb: '74, 108, 247',
+    pageBg: '#0e111a',
+    panelBg: 'bg-[#1a2030]/78',
+    panelExpandedBg: 'bg-[#141926]/72',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(74, 108, 247, 0.38) 0%, rgba(47, 65, 145, 0.16) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(74, 108, 247, 0.42) 0%, rgba(47, 65, 145, 0.16) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(74,108,247,0.24)]',
     badge: 'bg-blue-500/18 text-blue-300',
@@ -66,8 +75,11 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
   yellow: {
     hex: '#eaff3d',
     rgb: '234, 255, 61',
+    pageBg: '#14140e',
+    panelBg: 'bg-[#222218]/78',
+    panelExpandedBg: 'bg-[#1c1c13]/72',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(234, 255, 61, 0.3) 0%, rgba(217, 230, 0, 0.1) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(234, 255, 61, 0.34) 0%, rgba(217, 230, 0, 0.12) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(234,255,61,0.18)]',
     badge: 'bg-yellow-400/15 text-yellow-200',
@@ -78,8 +90,11 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
   green: {
     hex: '#2de39b',
     rgb: '45, 227, 155',
+    pageBg: '#0d1513',
+    panelBg: 'bg-[#182622]/78',
+    panelExpandedBg: 'bg-[#121e1b]/72',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(45, 227, 155, 0.32) 0%, rgba(18, 184, 122, 0.12) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(45, 227, 155, 0.36) 0%, rgba(18, 184, 122, 0.14) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(45,227,155,0.2)]',
     badge: 'bg-emerald-400/15 text-emerald-300',
@@ -90,8 +105,11 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
   purple: {
     hex: '#a855f7',
     rgb: '168, 85, 247',
+    pageBg: '#130f19',
+    panelBg: 'bg-[#211b2b]/78',
+    panelExpandedBg: 'bg-[#1a1523]/72',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(168, 85, 247, 0.38) 0%, rgba(126, 34, 206, 0.14) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.42) 0%, rgba(126, 34, 206, 0.16) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(168,85,247,0.24)]',
     badge: 'bg-purple-500/18 text-purple-200',
@@ -105,8 +123,11 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
   orange: {
     hex: '#e85324',
     rgb: '242, 86, 38',
+    pageBg: '#f5efec',
+    panelBg: 'bg-[#fbf7f5]/82',
+    panelExpandedBg: 'bg-[#f8f2ef]/74',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(242, 86, 38, 0.24) 0%, rgba(232, 83, 36, 0.08) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(242, 86, 38, 0.28) 0%, rgba(232, 83, 36, 0.1) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(242,86,38,0.08)]',
     badge: 'bg-orange-500/14 text-orange-700',
@@ -117,8 +138,11 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
   blue: {
     hex: '#3d5be6',
     rgb: '68, 99, 235',
+    pageBg: '#edf0f8',
+    panelBg: 'bg-[#f6f8fd]/82',
+    panelExpandedBg: 'bg-[#f1f4fb]/74',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(68, 99, 235, 0.22) 0%, rgba(59, 86, 214, 0.08) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(68, 99, 235, 0.26) 0%, rgba(59, 86, 214, 0.09) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(68,99,235,0.08)]',
     badge: 'bg-blue-600/12 text-blue-700',
@@ -129,8 +153,11 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
   yellow: {
     hex: '#bfa300',
     rgb: '218, 200, 0',
+    pageBg: '#f5f4e8',
+    panelBg: 'bg-[#fbfaf2]/82',
+    panelExpandedBg: 'bg-[#f7f6eb]/74',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(234, 216, 0, 0.28) 0%, rgba(212, 194, 0, 0.09) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(234, 216, 0, 0.32) 0%, rgba(212, 194, 0, 0.11) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(218,200,0,0.1)]',
     badge: 'bg-amber-400/22 text-amber-900',
@@ -141,8 +168,11 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
   green: {
     hex: '#10b977',
     rgb: '16, 185, 119',
+    pageBg: '#ebf5f1',
+    panelBg: 'bg-[#f4faf7]/82',
+    panelExpandedBg: 'bg-[#eef7f3]/74',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(16, 185, 119, 0.22) 0%, rgba(16, 185, 119, 0.08) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(16, 185, 119, 0.26) 0%, rgba(16, 185, 119, 0.09) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(16,185,119,0.08)]',
     badge: 'bg-emerald-500/15 text-emerald-800',
@@ -153,8 +183,11 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
   purple: {
     hex: '#9333ea',
     rgb: '147, 51, 234',
+    pageBg: '#f2eef8',
+    panelBg: 'bg-[#f9f6fd]/82',
+    panelExpandedBg: 'bg-[#f4f0fa]/74',
     glowBg:
-      'radial-gradient(ellipse 76% 42% at 50% 35%, rgba(147, 51, 234, 0.22) 0%, rgba(126, 34, 206, 0.08) 45%, transparent 78%)',
+      'radial-gradient(circle at 50% 50%, rgba(147, 51, 234, 0.26) 0%, rgba(126, 34, 206, 0.09) 40%, transparent 70%)',
     cardShadow:
       'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(147,51,234,0.08)]',
     badge: 'bg-purple-600/12 text-purple-800',
@@ -191,8 +224,8 @@ function usePrefersDarkMode(): boolean {
   return isDark
 }
 
-const READING_MIN_MS = 480
-const READING_MAX_MS = 1050
+const READING_MIN_MS = 500
+const READING_MAX_MS = 3000
 /** Auto-hide delay for the top header & bottom studio link after inactivity */
 const CHROME_AUTO_HIDE_MS = 2000
 /** Physical IC card (ISO/IEC 7810 ID-1 / CR80) corner radius in millimeters */
@@ -201,6 +234,7 @@ const IC_CARD_CORNER_RADIUS_MM = 3
 const DETAILS_FETCH_MIN_MS = 520
 const DETAILS_FETCH_MAX_MS = 860
 
+/* Ambient loading glow (disabled for now; uncomment to re-enable)
 interface GlowBreathState {
   x: number
   y: number
@@ -210,22 +244,31 @@ interface GlowBreathState {
   durationMs: number
 }
 
-const RESTING_PRIMARY_GLOW: GlowBreathState = {
+const FADED_PRIMARY_GLOW: GlowBreathState = {
   x: 0,
-  y: -5,
-  scaleX: 0.86,
-  scaleY: 0.62,
-  opacity: 0.85,
-  durationMs: 1100,
+  y: 0,
+  scaleX: 0.84,
+  scaleY: 0.84,
+  opacity: 0,
+  durationMs: 900,
 }
 
-const RESTING_BLOOM_GLOW: GlowBreathState = {
+const FADED_BLOOM_GLOW: GlowBreathState = {
   x: 0,
-  y: -12,
-  scaleX: 0.72,
-  scaleY: 0.48,
+  y: 0,
+  scaleX: 0.78,
+  scaleY: 0.78,
   opacity: 0,
-  durationMs: 1000,
+  durationMs: 850,
+}
+
+const REDUCED_MOTION_READING_GLOW: GlowBreathState = {
+  x: 0,
+  y: 0,
+  scaleX: 1,
+  scaleY: 1,
+  opacity: 0.75,
+  durationMs: 0,
 }
 
 function randomBetween(min: number, max: number): number {
@@ -235,42 +278,43 @@ function randomBetween(min: number, max: number): number {
 function nextPrimaryGlowState(inhale: boolean): GlowBreathState {
   return inhale
     ? {
-        x: randomBetween(-9, 9),
-        y: randomBetween(3, 10),
-        scaleX: randomBetween(1.06, 1.2),
-        scaleY: randomBetween(1.24, 1.48),
-        opacity: randomBetween(0.88, 1),
-        durationMs: Math.round(randomBetween(1600, 2800)),
+        x: randomBetween(-7, 7),
+        y: randomBetween(-6, 6),
+        scaleX: randomBetween(1.06, 1.28),
+        scaleY: randomBetween(1.06, 1.28),
+        opacity: randomBetween(0.84, 1),
+        durationMs: Math.round(randomBetween(1400, 2600)),
       }
     : {
-        x: randomBetween(-10, 10),
-        y: randomBetween(-1, 5),
-        scaleX: randomBetween(0.92, 1.04),
-        scaleY: randomBetween(1.0, 1.18),
-        opacity: randomBetween(0.42, 0.68),
-        durationMs: Math.round(randomBetween(1800, 3200)),
+        x: randomBetween(-7, 7),
+        y: randomBetween(-6, 6),
+        scaleX: randomBetween(0.78, 0.96),
+        scaleY: randomBetween(0.78, 0.96),
+        opacity: randomBetween(0.36, 0.62),
+        durationMs: Math.round(randomBetween(1600, 2900)),
       }
 }
 
 function nextBloomGlowState(inhale: boolean): GlowBreathState {
   return inhale
     ? {
-        x: randomBetween(-16, 16),
-        y: randomBetween(2, 11),
-        scaleX: randomBetween(1.06, 1.26),
-        scaleY: randomBetween(1.18, 1.42),
-        opacity: randomBetween(0.55, 0.88),
-        durationMs: Math.round(randomBetween(1900, 3200)),
+        x: randomBetween(-14, 14),
+        y: randomBetween(-12, 12),
+        scaleX: randomBetween(1.04, 1.3),
+        scaleY: randomBetween(1.04, 1.3),
+        opacity: randomBetween(0.45, 0.8),
+        durationMs: Math.round(randomBetween(1700, 3100)),
       }
     : {
-        x: randomBetween(-16, 16),
-        y: randomBetween(-3, 5),
-        scaleX: randomBetween(0.88, 1.02),
-        scaleY: randomBetween(0.96, 1.14),
-        opacity: randomBetween(0.18, 0.4),
-        durationMs: Math.round(randomBetween(2000, 3500)),
+        x: randomBetween(-14, 14),
+        y: randomBetween(-12, 12),
+        scaleX: randomBetween(0.8, 0.98),
+        scaleY: randomBetween(0.8, 0.98),
+        opacity: randomBetween(0.14, 0.36),
+        durationMs: Math.round(randomBetween(1800, 3300)),
       }
 }
+*/
 
 function formatTapTime(date: Date, locale: Locale): string {
   try {
@@ -311,6 +355,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const [sheetExpanded, setSheetExpanded] = React.useState(false)
   const [dragExtraPx, setDragExtraPx] = React.useState<number | null>(null)
   const [lockedSlotHeight, setLockedSlotHeight] = React.useState<number | null>(null)
+  /* Ambient loading glow state (disabled for now; uncomment to re-enable)
   const [primaryGlow, setPrimaryGlow] = React.useState<GlowBreathState>(() => ({
     ...nextPrimaryGlowState(false),
     durationMs: 0,
@@ -319,6 +364,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     ...nextBloomGlowState(false),
     durationMs: 0,
   }))
+  */
   const imgRef = React.useRef<HTMLImageElement | null>(null)
   const chromeHideTimerRef = React.useRef<number | null>(null)
   const chromePinnedRef = React.useRef(false)
@@ -347,8 +393,11 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     () => (template ? resolveTapPass(template, query, entry?.assetOverrides) : null),
     [template, query, entry?.assetOverrides]
   )
+  const accentPalette = isDark ? DARK_ACCENT_STYLES : LIGHT_ACCENT_STYLES
+  const accentTheme = accentPalette[passModel?.accent ?? 'blue'] ?? accentPalette.blue
+  const surfaceBg = passModel ? accentTheme.pageBg : isDark ? DARK_SURFACE_BG : LIGHT_SURFACE_BG
 
-  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the active system appearance
+  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the active tinted surface
   React.useEffect(() => {
     const html = document.documentElement
     const body = document.body
@@ -357,7 +406,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     const prevColorScheme = html.style.colorScheme
     const prevOverscroll = body.style.overscrollBehaviorY
 
-    const surfaceBg = isDark ? DARK_SURFACE_BG : LIGHT_SURFACE_BG
     html.style.backgroundColor = surfaceBg
     body.style.backgroundColor = surfaceBg
     html.style.colorScheme = isDark ? 'dark' : 'light'
@@ -388,7 +436,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         }
       }
     }
-  }, [isDark])
+  }, [isDark, surfaceBg])
 
   const commErrorRate = passModel?.commErrorRate ?? DEFAULT_COMM_ERROR_RATE
 
@@ -428,16 +476,22 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     return () => window.clearTimeout(timer)
   }, [templateId, tapKey, commErrorRate])
 
-  // Slowly breathe & drift the top ambient glow with randomized cadence while loading
+  /* Ambient loading glow loop (disabled for now; uncomment to re-enable)
   React.useEffect(() => {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (tapPhase !== 'reading' || prefersReducedMotion) {
-      setPrimaryGlow(RESTING_PRIMARY_GLOW)
-      setBloomGlow(RESTING_BLOOM_GLOW)
+    if (tapPhase !== 'reading') {
+      setPrimaryGlow(FADED_PRIMARY_GLOW)
+      setBloomGlow(FADED_BLOOM_GLOW)
+      return
+    }
+
+    if (prefersReducedMotion) {
+      setPrimaryGlow(REDUCED_MOTION_READING_GLOW)
+      setBloomGlow(FADED_BLOOM_GLOW)
       return
     }
 
@@ -463,7 +517,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       bloomTimer = window.setTimeout(stepBloom, next.durationMs)
     }
 
-    // Kick off first organic breath on the next frame so transitions smoothly animate from start
     const rafId = window.requestAnimationFrame(() => {
       if (cancelled) return
       stepPrimary()
@@ -477,6 +530,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       if (bloomTimer !== null) window.clearTimeout(bloomTimer)
     }
   }, [tapPhase, tapKey])
+  */
 
   // Reveal recorded pass text fields shortly after the panel lands (simulates remote record lookup)
   React.useEffect(() => {
@@ -819,8 +873,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
 
   const resetTilt = () => setTilt({ rx: 0, ry: 0 })
 
-  const accentPalette = isDark ? DARK_ACCENT_STYLES : LIGHT_ACCENT_STYLES
-  const accentTheme = accentPalette[passModel?.accent ?? 'blue'] ?? accentPalette.blue
   const primaryLaunchUrl = passModel?.payload?.actionUrl ?? getNintendoAppLaunchUrl(platform)
 
   if (!template || !passModel) {
@@ -828,8 +880,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       return (
         <div
           className={`flex min-h-dvh items-center justify-center ${
-            isDark ? 'bg-[#090b10] text-white' : 'bg-[#f2f3f7] text-[#11131a]'
+            isDark ? 'text-white' : 'text-[#11131a]'
           }`}
+          style={{ backgroundColor: surfaceBg }}
         >
           <Loader variant="blue" size="2em" />
         </div>
@@ -839,8 +892,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     return (
       <div
         className={`flex min-h-dvh flex-col items-center justify-center px-6 text-center ${
-          isDark ? 'bg-[#090b10] text-white' : 'bg-[#f2f3f7] text-[#11131a]'
+          isDark ? 'text-white' : 'text-[#11131a]'
         }`}
+        style={{ backgroundColor: surfaceBg }}
       >
         <div
           className={`max-w-sm space-y-4 rounded-3xl border p-6 backdrop-blur-xl ${
@@ -889,23 +943,24 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     <div
       className={`nfc-tap-root relative flex min-h-dvh flex-col overflow-x-hidden transition-colors duration-300 ${
         isDark
-          ? 'bg-[#090b10] text-white selection:bg-white/20'
-          : 'nfc-tap-light bg-[#f2f3f7] text-[#11131a] selection:bg-black/10'
+          ? 'text-white selection:bg-white/20'
+          : 'nfc-tap-light text-[#11131a] selection:bg-black/10'
       }`}
       style={
         {
+          backgroundColor: surfaceBg,
           '--nfc-accent': accentTheme.hex,
           '--nfc-accent-rgb': accentTheme.rgb,
         } as React.CSSProperties
       }
     >
-      {/* Ambient wallet glow — breathes slowly & randomly while loading, then drifts up to a compact top highlight */}
+      {/* Ambient loading glow (disabled for now; uncomment to re-enable)
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
+        className="pointer-events-none fixed inset-0 flex items-center justify-center overflow-hidden"
       >
         <div
-          className="nfc-ambient-glow absolute -inset-x-20 -top-[38vh] h-[112vh] origin-[50%_35%] will-change-[transform,opacity]"
+          className="nfc-ambient-glow aspect-square w-[min(86vw,440px)] will-change-[transform,opacity]"
           style={{
             background: accentTheme.glowBg,
             opacity: primaryGlow.opacity,
@@ -922,7 +977,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           }}
         />
         <div
-          className="nfc-ambient-glow nfc-ambient-bloom absolute -inset-x-20 -top-[38vh] h-[112vh] origin-[50%_35%] blur-3xl will-change-[transform,opacity]"
+          className="nfc-ambient-glow nfc-ambient-bloom absolute aspect-square w-[min(92vw,480px)] blur-3xl will-change-[transform,opacity]"
           style={{
             opacity: bloomGlow.opacity,
             transform: `translate3d(${bloomGlow.x.toFixed(2)}%, ${bloomGlow.y.toFixed(2)}%, 0) scale(${bloomGlow.scaleX.toFixed(3)}, ${bloomGlow.scaleY.toFixed(3)})`,
@@ -938,6 +993,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           }}
         />
       </div>
+      */}
 
       {/* Top header — takes 0px until user interacts, then smoothly expands & nudges card down */}
       <div
@@ -1172,10 +1228,10 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             onPointerMove={handleSheetPointerMove}
             onPointerUp={finishSheetDrag}
             onPointerCancel={finishSheetDrag}
-            className={`w-full overflow-hidden rounded-[14px] px-5 pb-5 ${
+            className={`w-full overflow-hidden rounded-[14px] px-5 pb-5 ${accentTheme.panelBg} ${
               isDark
-                ? 'bg-white/[0.06] shadow-[0_24px_56px_rgba(0,0,0,0.85),0_8px_22px_rgba(0,0,0,0.6),0_0_36px_rgba(var(--nfc-accent-rgb),0.14)]'
-                : 'bg-white/75 shadow-[0_12px_32px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.04),0_0_24px_rgba(var(--nfc-accent-rgb),0.06)]'
+                ? 'shadow-[0_24px_56px_rgba(0,0,0,0.85),0_8px_22px_rgba(0,0,0,0.6),0_0_36px_rgba(var(--nfc-accent-rgb),0.14)]'
+                : 'shadow-[0_12px_32px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.04),0_0_24px_rgba(var(--nfc-accent-rgb),0.06)]'
             } ${canExpandDetails ? 'pt-2.5' : 'pt-5'} ${
               isSheetElevated ? 'absolute inset-x-0 bottom-0' : 'relative'
             } ${
@@ -1192,9 +1248,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             {/* Subtle frosted tint on the panel itself so covered content stays softly blurred & readable */}
             <div
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 rounded-[inherit] ${
-                isDark ? 'bg-[#0d1018]/62' : 'bg-white/68'
-              } ${
+              className={`pointer-events-none absolute inset-0 rounded-[inherit] ${accentTheme.panelExpandedBg} ${
                 isDraggingSheet
                   ? ''
                   : 'transition-opacity duration-350 ease-out motion-reduce:transition-none'
