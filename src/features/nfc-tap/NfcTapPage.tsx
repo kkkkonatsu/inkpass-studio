@@ -136,6 +136,8 @@ const READING_MAX_MS = 1050
 const COMM_ERROR_CHANCE = 0.15
 /** Auto-hide delay for the top header & bottom studio link after inactivity */
 const CHROME_AUTO_HIDE_MS = 2000
+/** Physical IC card (ISO/IEC 7810 ID-1 / CR80) corner radius in millimeters */
+const IC_CARD_CORNER_RADIUS_MM = 3
 
 function formatTapTime(date: Date, locale: Locale): string {
   try {
@@ -381,6 +383,10 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const orgName = getLocalizedText(template.organization, locale)
   const cardName = getLocalizedText(template.name, locale)
   const showChrome = tapPhase === 'verified' && (chromeVisible || showAppFallback)
+  const cornerWidthPct = (IC_CARD_CORNER_RADIUS_MM / template.physicalSizeMm.width) * 100
+  const cornerHeightPct = (IC_CARD_CORNER_RADIUS_MM / template.physicalSizeMm.height) * 100
+  const cardCornerRadius = `${cornerWidthPct.toFixed(3)}% / ${cornerHeightPct.toFixed(3)}%`
+  const panelCornerRadius = `${cornerWidthPct.toFixed(3)}cqw`
 
   return (
     <div
@@ -485,9 +491,10 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               onPointerMove={handleCardPointerMove}
               onPointerLeave={resetTilt}
               title={t('nfcTap.tapCardHint')}
-              className={`group relative block w-full cursor-pointer overflow-hidden rounded-[20px] bg-white/5 ring-1 transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${accentTheme.cardChrome}`}
+              className={`group relative block w-full cursor-pointer overflow-hidden bg-white/5 ring-1 transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${accentTheme.cardChrome}`}
               style={{
                 aspectRatio: `${template.physicalSizeMm.width} / ${template.physicalSizeMm.height}`,
+                borderRadius: cardCornerRadius,
                 transform:
                   tilt.rx !== 0 || tilt.ry !== 0
                     ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1.01)`
@@ -525,7 +532,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               {/* Subtle inner glass edge highlight */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-white/25"
+                className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25"
               />
             </button>
           </div>
@@ -621,85 +628,88 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         </div>
 
         {/* Wallet-style Pass Details & "Top Up / Launch App" Action Sheet anchored near bottom */}
-        <section
-          key={tapPhase === 'verified' ? `sheet-${tapKey}` : 'sheet-hidden'}
-          aria-hidden={tapPhase !== 'verified'}
-          className={`w-full space-y-4 rounded-3xl border bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl ${accentTheme.sheetBorder} ${
-            tapPhase === 'verified'
-              ? 'nfc-sheet-enter'
-              : 'pointer-events-none opacity-0 select-none'
-          }`}
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-xs font-bold tracking-wider text-white/55 uppercase">
-                {orgName}
-              </p>
-              <h1 className="truncate text-lg font-extrabold text-white">{cardName}</h1>
+        <div className="w-full [container-type:inline-size]">
+          <section
+            key={tapPhase === 'verified' ? `sheet-${tapKey}` : 'sheet-hidden'}
+            aria-hidden={tapPhase !== 'verified'}
+            className={`w-full space-y-4 rounded-[14px] border bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl ${accentTheme.sheetBorder} ${
+              tapPhase === 'verified'
+                ? 'nfc-sheet-enter'
+                : 'pointer-events-none opacity-0 select-none'
+            }`}
+            style={{ borderRadius: panelCornerRadius }}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs font-bold tracking-wider text-white/55 uppercase">
+                  {orgName}
+                </p>
+                <h1 className="truncate text-lg font-extrabold text-white">{cardName}</h1>
+              </div>
+
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 ${accentTheme.badge}`}
+              >
+                <Nfc className="h-3 w-3" />
+                <span>{t('nfcTap.passBadge')}</span>
+              </span>
             </div>
 
-            <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 ${accentTheme.badge}`}
-            >
-              <Nfc className="h-3 w-3" />
-              <span>{t('nfcTap.passBadge')}</span>
-            </span>
-          </div>
+            {/* Primary Wallet-style button (launches Nintendo Switch App) */}
+            <div className="pt-1">
+              <a
+                href={primaryLaunchUrl}
+                tabIndex={tapPhase === 'verified' ? 0 : -1}
+                target={platform === 'desktop' ? '_blank' : undefined}
+                rel={platform === 'desktop' ? 'noreferrer' : undefined}
+                onClick={() => {
+                  setShowAppFallback(true)
+                  setChromeVisible(true)
+                }}
+                className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-extrabold transition-all active:scale-[0.98] ${accentTheme.button}`}
+              >
+                <Smartphone className="h-4 w-4 shrink-0" />
+                <span>{t('nfcTap.launchNintendoApp')}</span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80" />
+              </a>
 
-          {/* Primary Wallet-style button (launches Nintendo Switch App) */}
-          <div className="pt-1">
-            <a
-              href={primaryLaunchUrl}
-              tabIndex={tapPhase === 'verified' ? 0 : -1}
-              target={platform === 'desktop' ? '_blank' : undefined}
-              rel={platform === 'desktop' ? 'noreferrer' : undefined}
-              onClick={() => {
-                setShowAppFallback(true)
-                setChromeVisible(true)
-              }}
-              className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-extrabold transition-all active:scale-[0.98] ${accentTheme.button}`}
-            >
-              <Smartphone className="h-4 w-4 shrink-0" />
-              <span>{t('nfcTap.launchNintendoApp')}</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80" />
-            </a>
-
-            <div
-              aria-hidden={!showAppFallback}
-              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-                showAppFallback
-                  ? 'grid-rows-[1fr] opacity-100'
-                  : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
-              }`}
-            >
-              <div className="overflow-hidden">
-                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2.5 text-[11px] font-semibold text-white/55">
-                  <a
-                    href={NSO_APP_STORE_URL}
-                    tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`inline-flex items-center gap-0.5 text-white/80 underline underline-offset-2 transition-colors ${accentTheme.linkHover}`}
-                  >
-                    <span>App Store</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                  <span aria-hidden="true">·</span>
-                  <a
-                    href={NSO_PLAY_STORE_URL}
-                    tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`inline-flex items-center gap-0.5 text-white/80 underline underline-offset-2 transition-colors ${accentTheme.linkHover}`}
-                  >
-                    <span>Google Play</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
+              <div
+                aria-hidden={!showAppFallback}
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                  showAppFallback
+                    ? 'grid-rows-[1fr] opacity-100'
+                    : 'pointer-events-none grid-rows-[0fr] opacity-0 select-none'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2.5 text-[11px] font-semibold text-white/55">
+                    <a
+                      href={NSO_APP_STORE_URL}
+                      tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`inline-flex items-center gap-0.5 text-white/80 underline underline-offset-2 transition-colors ${accentTheme.linkHover}`}
+                    >
+                      <span>App Store</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <span aria-hidden="true">·</span>
+                    <a
+                      href={NSO_PLAY_STORE_URL}
+                      tabIndex={tapPhase === 'verified' && showAppFallback ? 0 : -1}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`inline-flex items-center gap-0.5 text-white/80 underline underline-offset-2 transition-colors ${accentTheme.linkHover}`}
+                    >
+                      <span>Google Play</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       {/* Bottom subtle studio link — takes 0px until user interacts, then smoothly expands & nudges panel up */}
