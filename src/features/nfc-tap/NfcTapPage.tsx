@@ -669,8 +669,8 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     })
   }, [passModel])
 
-  React.useEffect(() => {
-    if (!detailsLoaded || !passModel || passModel.details.length === 0) {
+  React.useLayoutEffect(() => {
+    if (tapPhase !== 'verified' || !passModel || passModel.details.length === 0) {
       setDetailsMetrics({ collapsedMaxPx: 118, expandedMaxPx: 118, overflows: false })
       return
     }
@@ -688,7 +688,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       ro?.disconnect()
       window.removeEventListener('resize', measureDetails)
     }
-  }, [detailsLoaded, passModel, locale, measureDetails])
+  }, [tapPhase, detailsLoaded, passModel, locale, measureDetails])
 
   // Clean up pending slot-unlock timer on unmount
   React.useEffect(() => {
@@ -1418,7 +1418,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <div className="pt-3.5">
+                    <div className="relative pt-3.5">
                       <dl
                         ref={detailsListRef}
                         className={`divide-y border-y py-0.5 ${
@@ -1428,8 +1428,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                         } ${
                           canExpandDetails
                             ? `overflow-hidden touch-none select-none ${
-                                expandProgress < 0.15 ? 'nfc-details-fade-mask' : ''
-                              } ${
                                 isDraggingSheet
                                   ? ''
                                   : 'transition-[max-height] duration-380 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
@@ -1471,6 +1469,16 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                           </div>
                         ))}
                       </dl>
+                      {canExpandDetails && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-8 transition-opacity duration-200 motion-reduce:transition-none"
+                          style={{
+                            background: `linear-gradient(to bottom, transparent 0%, ${accentTheme.panelColor} 100%)`,
+                            opacity: expandProgress < 0.15 ? 1 : 0,
+                          }}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>

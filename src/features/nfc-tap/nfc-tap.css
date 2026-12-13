@@ -78,11 +78,9 @@
 @keyframes nfcDetailRowFade {
   0% {
     opacity: 0;
-    transform: translateY(6px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -140,11 +138,6 @@
 
 .nfc-detail-row {
   animation: nfcDetailRowFade 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.nfc-details-fade-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
 /* Compact padding, left-aligned copy, and background-tuned drop shadow for TornCard pass sheet */
