@@ -6,9 +6,12 @@ import {
   Nfc,
   Smartphone,
 } from 'lucide-react'
+import { Badge, type BadgeColor } from 'splatoon-ui/badge'
 import { Button } from 'splatoon-ui/button'
+import { CardImage } from 'splatoon-ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from 'splatoon-ui/dialog'
 import { Loader } from 'splatoon-ui/loader'
+import { TornCard } from 'splatoon-ui/torn-card'
 import { SUPPORTED_LOCALES, useI18n, type Locale } from '@/i18n'
 import { buildHashPath } from '@/router'
 import { useRuntimeTemplates } from '@/templates/runtime-store'
@@ -19,6 +22,7 @@ import {
   NSO_APP_STORE_URL,
   NSO_PLAY_STORE_URL,
 } from './app-launcher'
+import { InkSplashOverlay } from './InkSplashOverlay'
 import { DEFAULT_COMM_ERROR_RATE, resolveTapPass } from './tap-pass'
 import './nfc-tap.css'
 
@@ -31,8 +35,7 @@ interface AccentStyle {
   hex: string
   rgb: string
   pageBg: string
-  panelBg: string
-  panelExpandedBg: string
+  panelColor: string
   glowBg: string
   cardShadow: string
   badge: string
@@ -46,8 +49,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#ff6a33',
     rgb: '242, 86, 38',
     pageBg: '#14100f',
-    panelBg: 'bg-[#241c1a]/78',
-    panelExpandedBg: 'bg-[#1d1614]/72',
+    panelColor: '#241c1a',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(242, 86, 38, 0.42) 0%, rgba(201, 56, 27, 0.16) 40%, transparent 70%)',
     cardShadow:
@@ -61,8 +63,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#5578ff',
     rgb: '74, 108, 247',
     pageBg: '#0e111a',
-    panelBg: 'bg-[#1a2030]/78',
-    panelExpandedBg: 'bg-[#141926]/72',
+    panelColor: '#1a2030',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(74, 108, 247, 0.42) 0%, rgba(47, 65, 145, 0.16) 40%, transparent 70%)',
     cardShadow:
@@ -76,8 +77,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#eaff3d',
     rgb: '234, 255, 61',
     pageBg: '#14140e',
-    panelBg: 'bg-[#222218]/78',
-    panelExpandedBg: 'bg-[#1c1c13]/72',
+    panelColor: '#222218',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(234, 255, 61, 0.34) 0%, rgba(217, 230, 0, 0.12) 40%, transparent 70%)',
     cardShadow:
@@ -91,8 +91,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#2de39b',
     rgb: '45, 227, 155',
     pageBg: '#0d1513',
-    panelBg: 'bg-[#182622]/78',
-    panelExpandedBg: 'bg-[#121e1b]/72',
+    panelColor: '#182622',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(45, 227, 155, 0.36) 0%, rgba(18, 184, 122, 0.14) 40%, transparent 70%)',
     cardShadow:
@@ -106,8 +105,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#a855f7',
     rgb: '168, 85, 247',
     pageBg: '#130f19',
-    panelBg: 'bg-[#211b2b]/78',
-    panelExpandedBg: 'bg-[#1a1523]/72',
+    panelColor: '#211b2b',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.42) 0%, rgba(126, 34, 206, 0.16) 40%, transparent 70%)',
     cardShadow:
@@ -124,8 +122,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#e85324',
     rgb: '242, 86, 38',
     pageBg: '#f5efec',
-    panelBg: 'bg-[#fbf7f5]/82',
-    panelExpandedBg: 'bg-[#f8f2ef]/74',
+    panelColor: '#fbf7f5',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(242, 86, 38, 0.28) 0%, rgba(232, 83, 36, 0.1) 40%, transparent 70%)',
     cardShadow:
@@ -139,8 +136,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#3d5be6',
     rgb: '68, 99, 235',
     pageBg: '#edf0f8',
-    panelBg: 'bg-[#f6f8fd]/82',
-    panelExpandedBg: 'bg-[#f1f4fb]/74',
+    panelColor: '#f6f8fd',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(68, 99, 235, 0.26) 0%, rgba(59, 86, 214, 0.09) 40%, transparent 70%)',
     cardShadow:
@@ -154,8 +150,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#bfa300',
     rgb: '218, 200, 0',
     pageBg: '#f5f4e8',
-    panelBg: 'bg-[#fbfaf2]/82',
-    panelExpandedBg: 'bg-[#f7f6eb]/74',
+    panelColor: '#fbfaf2',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(234, 216, 0, 0.32) 0%, rgba(212, 194, 0, 0.11) 40%, transparent 70%)',
     cardShadow:
@@ -169,8 +164,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#10b977',
     rgb: '16, 185, 119',
     pageBg: '#ebf5f1',
-    panelBg: 'bg-[#f4faf7]/82',
-    panelExpandedBg: 'bg-[#eef7f3]/74',
+    panelColor: '#f4faf7',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(16, 185, 119, 0.26) 0%, rgba(16, 185, 119, 0.09) 40%, transparent 70%)',
     cardShadow:
@@ -184,8 +178,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     hex: '#9333ea',
     rgb: '147, 51, 234',
     pageBg: '#f2eef8',
-    panelBg: 'bg-[#f9f6fd]/82',
-    panelExpandedBg: 'bg-[#f4f0fa]/74',
+    panelColor: '#f9f6fd',
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(147, 51, 234, 0.26) 0%, rgba(126, 34, 206, 0.09) 40%, transparent 70%)',
     cardShadow:
@@ -199,6 +192,22 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
 
 const DARK_SURFACE_BG = '#090b10'
 const LIGHT_SURFACE_BG = '#f2f3f7'
+
+const SPLASH_INK_STYLES: Record<string, { color: string; text: string; subtext: string }> = {
+  orange: { color: '#e85324', text: 'text-white', subtext: 'text-white/80' },
+  blue: { color: '#4463eb', text: 'text-white', subtext: 'text-white/80' },
+  yellow: { color: '#e5f21a', text: 'text-[#11131a]', subtext: 'text-[#11131a]/70' },
+  green: { color: '#1fd18b', text: 'text-[#062217]', subtext: 'text-[#062217]/75' },
+  purple: { color: '#9333ea', text: 'text-white', subtext: 'text-white/80' },
+}
+
+const STICKER_BADGE_COLORS: Record<string, BadgeColor> = {
+  orange: 'red',
+  blue: 'blue',
+  yellow: 'yellow',
+  green: 'green',
+  purple: 'purple',
+}
 
 function usePrefersDarkMode(): boolean {
   const [isDark, setIsDark] = React.useState<boolean>(() => {
@@ -339,6 +348,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const template = entry?.config
 
   const [tapPhase, setTapPhase] = React.useState<'reading' | 'verified'>('reading')
+  const [splashMounted, setSplashMounted] = React.useState(true)
   const [commErrorOpen, setCommErrorOpen] = React.useState(false)
   const [chromeVisible, setChromeVisible] = React.useState(false)
   const [showAppFallback, setShowAppFallback] = React.useState(false)
@@ -395,6 +405,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   )
   const accentPalette = isDark ? DARK_ACCENT_STYLES : LIGHT_ACCENT_STYLES
   const accentTheme = accentPalette[passModel?.accent ?? 'blue'] ?? accentPalette.blue
+  const splashInk = SPLASH_INK_STYLES[passModel?.accent ?? 'blue'] ?? SPLASH_INK_STYLES.blue
   const surfaceBg = passModel ? accentTheme.pageBg : isDark ? DARK_SURFACE_BG : LIGHT_SURFACE_BG
 
   // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the active tinted surface
@@ -443,6 +454,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   // Replay the Apple Pay top-sensor reader -> verified (or Splatoon 3 comm error dialog!) on mount or tap
   React.useEffect(() => {
     setTapPhase('reading')
+    setSplashMounted(true)
     setCommErrorOpen(false)
     setChromeVisible(false)
     setShowAppFallback(false)
@@ -928,7 +940,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const cornerWidthPct = (IC_CARD_CORNER_RADIUS_MM / template.physicalSizeMm.width) * 100
   const cornerHeightPct = (IC_CARD_CORNER_RADIUS_MM / template.physicalSizeMm.height) * 100
   const cardCornerRadius = `${cornerWidthPct.toFixed(3)}% / ${cornerHeightPct.toFixed(3)}%`
-  const panelCornerRadius = `${cornerWidthPct.toFixed(3)}cqw`
 
   const isDraggingSheet = dragExtraPx !== null
   const isSheetElevated = lockedSlotHeight !== null
@@ -937,7 +948,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const expandProgress =
     expandTravelPx > 0 ? Math.min(1, Math.max(0, currentExtraPx / expandTravelPx)) : 0
   const currentDetailsMaxPx = detailsMetrics.collapsedMaxPx + currentExtraPx
-  const panelBackdropFilter = `blur(${(24 + expandProgress * 16).toFixed(1)}px) saturate(${(100 + expandProgress * 45).toFixed(0)}%)`
 
   return (
     <div
@@ -954,6 +964,17 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         } as React.CSSProperties
       }
     >
+      {/* Splatoon-style WebGL ink splash page transition: splashes in on load, wipes away on verify */}
+      {splashMounted && (
+        <InkSplashOverlay
+          state={tapPhase === 'reading' ? 'in' : 'out'}
+          color={splashInk.color}
+          seed={tapKey}
+          onOutComplete={() => setSplashMounted(false)}
+          className="z-40"
+        />
+      )}
+
       {/* Ambient loading glow (disabled for now; uncomment to re-enable)
       <div
         aria-hidden="true"
@@ -1069,90 +1090,86 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             key={tapPhase === 'verified' ? `card-${tapKey}` : 'card-hidden'}
             className={tapPhase === 'verified' ? 'nfc-card-reveal' : 'opacity-0'}
           >
-            <button
-              type="button"
-              tabIndex={tapPhase === 'verified' ? 0 : -1}
-              onClick={replayTap}
-              onPointerMove={handleCardPointerMove}
-              onPointerLeave={resetTilt}
-              title={t('nfcTap.tapCardHint')}
-              className={`group relative block w-full cursor-pointer overflow-hidden transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 ${
-                isDark
-                  ? 'bg-white/5 focus-visible:ring-white'
-                  : 'bg-black/5 focus-visible:ring-[#11131a]'
-              } ${accentTheme.cardShadow}`}
-              style={{
-                aspectRatio: `${template.physicalSizeMm.width} / ${template.physicalSizeMm.height}`,
-                borderRadius: cardCornerRadius,
-                transform:
-                  tilt.rx !== 0 || tilt.ry !== 0
-                    ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1.01)`
-                    : undefined,
-              }}
-            >
-              {!imageLoaded && (
-                <div
-                  className={`absolute inset-0 flex items-center justify-center ${
-                    isDark ? 'bg-white/5' : 'bg-black/5'
-                  }`}
-                >
-                  <Loader
-                    size="1.8em"
-                    style={
-                      {
-                        '--color': accentTheme.hex,
-                        '--loader-shadow': 'transparent',
-                      } as React.CSSProperties
-                    }
+            <CardImage className="overflow-visible transition-transform duration-300 ease-out hover:[transform:rotate(0deg)]">
+              <button
+                type="button"
+                tabIndex={tapPhase === 'verified' ? 0 : -1}
+                onClick={replayTap}
+                onPointerMove={handleCardPointerMove}
+                onPointerLeave={resetTilt}
+                title={t('nfcTap.tapCardHint')}
+                className={`group relative block w-full cursor-pointer overflow-hidden transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 ${
+                  isDark
+                    ? 'bg-white/5 focus-visible:ring-white'
+                    : 'bg-black/5 focus-visible:ring-[#11131a]'
+                } ${accentTheme.cardShadow}`}
+                style={{
+                  aspectRatio: `${template.physicalSizeMm.width} / ${template.physicalSizeMm.height}`,
+                  borderRadius: cardCornerRadius,
+                  transform:
+                    tilt.rx !== 0 || tilt.ry !== 0
+                      ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1.01)`
+                      : undefined,
+                }}
+              >
+                {!imageLoaded && (
+                  <div
+                    className={`absolute inset-0 flex items-center justify-center ${
+                      isDark ? 'bg-white/5' : 'bg-black/5'
+                    }`}
+                  >
+                    <Loader
+                      size="1.8em"
+                      style={
+                        {
+                          '--color': accentTheme.hex,
+                          '--loader-shadow': 'transparent',
+                        } as React.CSSProperties
+                      }
+                    />
+                  </div>
+                )}
+
+                {passModel.cardImageUrl && (
+                  <img
+                    ref={imgRef}
+                    src={passModel.cardImageUrl}
+                    alt={`${orgName} — ${cardName}`}
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => setImageLoaded(true)}
+                    className={`h-full w-full object-cover transition-opacity duration-300 ${
+                      imageLoaded ? 'opacity-100' : 'opacity-0'
+                    }`}
                   />
-                </div>
-              )}
+                )}
 
-              {passModel.cardImageUrl && (
-                <img
-                  ref={imgRef}
-                  src={passModel.cardImageUrl}
-                  alt={`${orgName} — ${cardName}`}
-                  onLoad={() => setImageLoaded(true)}
-                  onError={() => setImageLoaded(true)}
-                  className={`h-full w-full object-cover transition-opacity duration-300 ${
-                    imageLoaded ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
-              )}
-
-              {/* Holographic sheen sweep on reveal (disabled for now; uncomment to re-enable)
-              {tapPhase === 'verified' && (
-                <div
-                  key={`sheen-${tapKey}`}
-                  aria-hidden="true"
-                  className={`nfc-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent to-transparent ${
-                    isDark ? 'via-white/45' : 'via-white/60'
-                  }`}
-                />
-              )}
-              */}
-            </button>
+                {/* Holographic sheen sweep on reveal (disabled for now; uncomment to re-enable)
+                {tapPhase === 'verified' && (
+                  <div
+                    key={`sheen-${tapKey}`}
+                    aria-hidden="true"
+                    className={`nfc-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent to-transparent ${
+                      isDark ? 'via-white/45' : 'via-white/60'
+                    }`}
+                  />
+                )}
+                */}
+              </button>
+            </CardImage>
           </div>
         </div>
 
         {/* Apple Pay Contactless Reader Ring -> 360° Confirmation Ring & Checkmark */}
         <div
           ref={statusWrapRef}
-          className="relative z-10 flex flex-col items-center gap-2.5 text-center"
+          className={`relative flex flex-col items-center gap-2.5 text-center ${
+            tapPhase === 'reading' ? 'z-50' : 'z-10'
+          }`}
         >
           <div className="relative flex h-14 w-14 items-center justify-center">
             {tapPhase === 'reading' ? (
               <span className="relative flex h-14 w-14 items-center justify-center">
-                <Loader
-                  size="2.2em"
-                  style={
-                    {
-                      '--color': accentTheme.hex,
-                      '--loader-shadow': 'transparent',
-                    } as React.CSSProperties
-                  }
-                />
+                <Loader animation="morph" size="3em" />
               </span>
             ) : (
               <div
@@ -1190,14 +1207,22 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           <div key={`status-${tapKey}-${tapPhase}`} className="nfc-status-fade space-y-0.5">
             <p
               className={`text-sm font-extrabold tracking-wide ${
-                isDark ? 'text-white' : 'text-[#11131a]'
+                tapPhase === 'reading'
+                  ? splashInk.text
+                  : isDark
+                    ? 'text-white'
+                    : 'text-[#11131a]'
               }`}
             >
               {tapPhase === 'reading' ? t('nfcTap.statusReading') : t('nfcTap.statusVerified')}
             </p>
             <p
               className={`text-xs font-medium ${
-                isDark ? 'text-white/55' : 'text-[#11131a]/55'
+                tapPhase === 'reading'
+                  ? splashInk.subtext
+                  : isDark
+                    ? 'text-white/55'
+                    : 'text-[#11131a]/55'
               }`}
             >
               {tapPhase === 'reading'
@@ -1219,44 +1244,28 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         {/* Wallet-style Pass Details & "Top Up / Launch App" Action Sheet anchored near bottom */}
         <div
           ref={sheetSlotRef}
-          className="relative z-30 w-full [container-type:inline-size]"
+          className="relative z-30 w-full"
           style={lockedSlotHeight !== null ? { height: `${lockedSlotHeight}px` } : undefined}
         >
-          <section
+          <TornCard
             key={tapPhase === 'verified' ? `sheet-${tapKey}` : 'sheet-hidden'}
+            variant="a"
+            rotation="0deg"
+            background={accentTheme.panelColor}
+            showTape={false}
             aria-hidden={tapPhase !== 'verified'}
             onPointerDown={handleSheetPointerDown}
             onPointerMove={handleSheetPointerMove}
             onPointerUp={finishSheetDrag}
             onPointerCancel={finishSheetDrag}
-            className={`w-full overflow-hidden rounded-[14px] px-5 pb-5 ${accentTheme.panelBg} ${
-              isDark
-                ? 'shadow-[0_24px_56px_rgba(0,0,0,0.85),0_8px_22px_rgba(0,0,0,0.6),0_0_36px_rgba(var(--nfc-accent-rgb),0.14)]'
-                : 'shadow-[0_12px_32px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.04),0_0_24px_rgba(var(--nfc-accent-rgb),0.06)]'
-            } ${canExpandDetails ? 'pt-2.5' : 'pt-5'} ${
-              isSheetElevated ? 'absolute inset-x-0 bottom-0' : 'relative'
-            } ${
+            className={`nfc-torn-panel text-left ${
+              canExpandDetails ? 'nfc-torn-panel-expandable' : ''
+            } ${isSheetElevated ? '!absolute inset-x-0 bottom-0' : 'relative'} ${
               tapPhase === 'verified'
                 ? 'nfc-sheet-enter'
                 : 'pointer-events-none opacity-0 select-none'
             }`}
-            style={{
-              borderRadius: panelCornerRadius,
-              backdropFilter: panelBackdropFilter,
-              WebkitBackdropFilter: panelBackdropFilter,
-            }}
           >
-            {/* Subtle frosted tint on the panel itself so covered content stays softly blurred & readable */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 rounded-[inherit] ${accentTheme.panelExpandedBg} ${
-                isDraggingSheet
-                  ? ''
-                  : 'transition-opacity duration-350 ease-out motion-reduce:transition-none'
-              }`}
-              style={{ opacity: expandProgress }}
-            />
-
             <div className="relative z-10">
               {canExpandDetails && (
                 <button
@@ -1311,12 +1320,16 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                   </h1>
                 </div>
 
-                <span
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${accentTheme.badge}`}
+                <Badge
+                  variant="torn"
+                  color={STICKER_BADGE_COLORS[passModel.accent] ?? 'blue'}
+                  className={passModel.accent === 'orange' ? 'nfc-sticker-badge-orange' : undefined}
                 >
-                  <Nfc className="h-3 w-3" />
-                  <span>{t('nfcTap.passBadge')}</span>
-                </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Nfc className="h-3 w-3 shrink-0" />
+                    <span>{t('nfcTap.passBadge')}</span>
+                  </span>
+                </Badge>
               </div>
 
               {/* Optional recorded card text fields — expand in shortly after the panel lands */}
@@ -1388,23 +1401,29 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                 </div>
               )}
 
-              {/* Primary Wallet-style button (launches Nintendo Switch App) */}
+              {/* Primary Splatoon UI button (launches Nintendo Switch App) */}
               <div ref={sheetActionRef} className="pt-4">
-                <a
-                  href={primaryLaunchUrl}
+                <Button
+                  variant={passModel.accent}
+                  size="sm"
+                  hasChevron={true}
+                  leftIcon={<Smartphone className="h-4 w-4" />}
+                  className="nfc-launch-btn w-full !shadow-none"
                   tabIndex={tapPhase === 'verified' ? 0 : -1}
-                  target={platform === 'desktop' ? '_blank' : undefined}
-                  rel={platform === 'desktop' ? 'noreferrer' : undefined}
+                  render={
+                    <a
+                      href={primaryLaunchUrl}
+                      target={platform === 'desktop' ? '_blank' : undefined}
+                      rel={platform === 'desktop' ? 'noreferrer' : undefined}
+                    />
+                  }
                   onClick={() => {
                     setShowAppFallback(true)
                     setChromeVisible(true)
                   }}
-                  className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-extrabold transition-all active:scale-[0.98] ${accentTheme.button}`}
                 >
-                  <Smartphone className="h-4 w-4 shrink-0" />
-                  <span>{t('nfcTap.launchNintendoApp')}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80" />
-                </a>
+                  {t('nfcTap.launchNintendoApp')}
+                </Button>
 
                 <div
                   aria-hidden={!showAppFallback}
@@ -1450,7 +1469,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                 </div>
               </div>
             </div>
-          </section>
+          </TornCard>
         </div>
       </main>
 
