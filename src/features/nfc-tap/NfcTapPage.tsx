@@ -11,6 +11,8 @@ import { Button } from 'splatoon-ui/button'
 import { CardImage } from 'splatoon-ui/card'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from 'splatoon-ui/dialog'
 import { Loader } from 'splatoon-ui/loader'
+import { Section, type SectionPattern } from 'splatoon-ui/section'
+import { SegmentedControl, SegmentedControlItem } from 'splatoon-ui/segmented-control'
 import { TornCard } from 'splatoon-ui/torn-card'
 import { SUPPORTED_LOCALES, useI18n, type Locale } from '@/i18n'
 import { buildHashPath } from '@/router'
@@ -53,7 +55,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(242, 86, 38, 0.42) 0%, rgba(201, 56, 27, 0.16) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(242,86,38,0.24)]',
+      'shadow-[0_20px_48px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.28),0_0_36px_rgba(242,86,38,0.12)]',
     badge: 'bg-orange-500/18 text-orange-300',
     button: 'bg-[#e85324] text-white hover:brightness-110',
     activePill: 'bg-[#f05626] text-white',
@@ -67,7 +69,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(74, 108, 247, 0.42) 0%, rgba(47, 65, 145, 0.16) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(74,108,247,0.24)]',
+      'shadow-[0_20px_48px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.28),0_0_36px_rgba(74,108,247,0.12)]',
     badge: 'bg-blue-500/18 text-blue-300',
     button: 'bg-[#4463eb] text-white hover:brightness-110',
     activePill: 'bg-[#4a6cf7] text-white',
@@ -81,7 +83,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(234, 255, 61, 0.34) 0%, rgba(217, 230, 0, 0.12) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(234,255,61,0.18)]',
+      'shadow-[0_20px_48px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.28),0_0_36px_rgba(234,255,61,0.1)]',
     badge: 'bg-yellow-400/15 text-yellow-200',
     button: 'bg-[#e5f21a] text-[#0d0d0d] hover:brightness-105',
     activePill: 'bg-[#eaff3d] text-[#0d0d0d]',
@@ -95,7 +97,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(45, 227, 155, 0.36) 0%, rgba(18, 184, 122, 0.14) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(45,227,155,0.2)]',
+      'shadow-[0_20px_48px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.28),0_0_36px_rgba(45,227,155,0.1)]',
     badge: 'bg-emerald-400/15 text-emerald-300',
     button: 'bg-[#1fd18b] text-[#062217] hover:brightness-105',
     activePill: 'bg-[#2de39b] text-[#062217]',
@@ -109,7 +111,7 @@ const DARK_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.42) 0%, rgba(126, 34, 206, 0.16) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_28px_64px_rgba(0,0,0,0.85),0_10px_24px_rgba(0,0,0,0.6),0_0_48px_rgba(168,85,247,0.24)]',
+      'shadow-[0_20px_48px_rgba(0,0,0,0.42),0_8px_18px_rgba(0,0,0,0.28),0_0_36px_rgba(168,85,247,0.12)]',
     badge: 'bg-purple-500/18 text-purple-200',
     button: 'bg-[#9333ea] text-white hover:brightness-110',
     activePill: 'bg-[#a855f7] text-white',
@@ -126,7 +128,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(242, 86, 38, 0.28) 0%, rgba(232, 83, 36, 0.1) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(242,86,38,0.08)]',
+      'shadow-[0_12px_28px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.03),0_0_24px_rgba(242,86,38,0.05)]',
     badge: 'bg-orange-500/14 text-orange-700',
     button: 'bg-[#e85324] text-white hover:brightness-105',
     activePill: 'bg-[#e85324] text-white',
@@ -140,7 +142,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(68, 99, 235, 0.26) 0%, rgba(59, 86, 214, 0.09) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(68,99,235,0.08)]',
+      'shadow-[0_12px_28px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.03),0_0_24px_rgba(68,99,235,0.05)]',
     badge: 'bg-blue-600/12 text-blue-700',
     button: 'bg-[#4463eb] text-white hover:brightness-105',
     activePill: 'bg-[#4463eb] text-white',
@@ -154,7 +156,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(234, 216, 0, 0.32) 0%, rgba(212, 194, 0, 0.11) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(218,200,0,0.1)]',
+      'shadow-[0_12px_28px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.03),0_0_24px_rgba(218,200,0,0.06)]',
     badge: 'bg-amber-400/22 text-amber-900',
     button: 'bg-[#e5f21a] text-[#0d0d0d] hover:brightness-97',
     activePill: 'bg-[#e5f21a] text-[#0d0d0d]',
@@ -168,7 +170,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(16, 185, 119, 0.26) 0%, rgba(16, 185, 119, 0.09) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(16,185,119,0.08)]',
+      'shadow-[0_12px_28px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.03),0_0_24px_rgba(16,185,119,0.05)]',
     badge: 'bg-emerald-500/15 text-emerald-800',
     button: 'bg-[#14bd7b] text-white hover:brightness-105',
     activePill: 'bg-[#14bd7b] text-white',
@@ -182,7 +184,7 @@ const LIGHT_ACCENT_STYLES: Record<string, AccentStyle> = {
     glowBg:
       'radial-gradient(circle at 50% 50%, rgba(147, 51, 234, 0.26) 0%, rgba(126, 34, 206, 0.09) 40%, transparent 70%)',
     cardShadow:
-      'shadow-[0_14px_32px_rgba(15,23,42,0.09),0_4px_12px_rgba(15,23,42,0.05),0_0_28px_rgba(147,51,234,0.08)]',
+      'shadow-[0_12px_28px_rgba(15,23,42,0.06),0_3px_10px_rgba(15,23,42,0.03),0_0_24px_rgba(147,51,234,0.05)]',
     badge: 'bg-purple-600/12 text-purple-800',
     button: 'bg-[#9333ea] text-white hover:brightness-105',
     activePill: 'bg-[#9333ea] text-white',
@@ -239,9 +241,43 @@ const READING_MAX_MS = 3000
 const CHROME_AUTO_HIDE_MS = 2000
 /** Physical IC card (ISO/IEC 7810 ID-1 / CR80) corner radius in millimeters */
 const IC_CARD_CORNER_RADIUS_MM = 3
-/** Simulated remote profile lookup delay after the pass panel appears */
-const DETAILS_FETCH_MIN_MS = 520
-const DETAILS_FETCH_MAX_MS = 860
+/** Simulated remote profile lookup delay after the ink splash finishes revealing the panel */
+const DETAILS_FETCH_MIN_MS = 220
+const DETAILS_FETCH_MAX_MS = 480
+
+type BgPatternTone = 'dark' | 'light' | 'auto'
+
+interface BgPatternOption {
+  pattern: SectionPattern
+  opacity: number
+  tone: BgPatternTone
+  lightOnly?: boolean
+}
+
+const NFC_BG_PATTERNS: ReadonlyArray<BgPatternOption> = [
+  // Always-dark opaque textures (100% opacity, both modes)
+  { pattern: 'camo-black', opacity: 1, tone: 'dark' },
+  { pattern: 'squid-black', opacity: 1, tone: 'dark' },
+  { pattern: 'octo-black', opacity: 1, tone: 'dark' },
+  { pattern: 'monsters-black', opacity: 1, tone: 'dark' },
+  { pattern: 'tapes-black', opacity: 1, tone: 'dark' },
+  { pattern: 'base-bg-pattern', opacity: 1, tone: 'dark' },
+  { pattern: 'tapes-pattern', opacity: 1, tone: 'dark' },
+  // Light-only opaque textures (100% opacity, light mode only)
+  { pattern: 'chip-white', opacity: 1, tone: 'light', lightOnly: true },
+  { pattern: 'camo-white', opacity: 1, tone: 'light', lightOnly: true },
+  { pattern: 'camo-white-outline', opacity: 1, tone: 'light', lightOnly: true },
+  // Translucent textures (50% opacity over tinted surface, follows device mode)
+  { pattern: 'graffiti', opacity: 0.5, tone: 'auto' },
+  { pattern: 'hardware-background', opacity: 0.5, tone: 'auto' },
+]
+
+function pickRandomBgPattern(isDark: boolean, exclude?: SectionPattern): BgPatternOption {
+  const pool = NFC_BG_PATTERNS.filter((item) => !isDark || !item.lightOnly)
+  const candidates =
+    exclude && pool.length > 1 ? pool.filter((item) => item.pattern !== exclude) : pool
+  return candidates[Math.floor(Math.random() * candidates.length)] ?? pool[0]
+}
 
 /* Ambient loading glow (disabled for now; uncomment to re-enable)
 interface GlowBreathState {
@@ -343,6 +379,10 @@ function formatTapTime(date: Date, locale: Locale): string {
 export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const { locale, setLocale, t } = useI18n()
   const isDark = usePrefersDarkMode()
+  const isDarkRef = React.useRef(isDark)
+  isDarkRef.current = isDark
+  // Starts null so the page shows only the plain tinted surface until the ink splash covers the viewport
+  const [bgPattern, setBgPattern] = React.useState<BgPatternOption | null>(null)
   const { getTemplateEntry, isHydrating } = useRuntimeTemplates()
   const entry = React.useMemo(() => getTemplateEntry(templateId), [getTemplateEntry, templateId])
   const template = entry?.config
@@ -407,8 +447,18 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   const accentTheme = accentPalette[passModel?.accent ?? 'blue'] ?? accentPalette.blue
   const splashInk = SPLASH_INK_STYLES[passModel?.accent ?? 'blue'] ?? SPLASH_INK_STYLES.blue
   const surfaceBg = passModel ? accentTheme.pageBg : isDark ? DARK_SURFACE_BG : LIGHT_SURFACE_BG
+  const isBgDark =
+    !bgPattern || bgPattern.tone === 'auto' ? isDark : bgPattern.tone === 'dark'
+  const bgAccentPalette = isBgDark ? DARK_ACCENT_STYLES : LIGHT_ACCENT_STYLES
+  const bgAccentTheme = bgAccentPalette[passModel?.accent ?? 'blue'] ?? bgAccentPalette.blue
+  const chromeSurfaceBg =
+    bgPattern?.tone === 'dark'
+      ? '#222222'
+      : bgPattern?.tone === 'light'
+        ? '#f8ece4'
+        : surfaceBg
 
-  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the active tinted surface
+  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the active surface/background
   React.useEffect(() => {
     const html = document.documentElement
     const body = document.body
@@ -417,9 +467,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     const prevColorScheme = html.style.colorScheme
     const prevOverscroll = body.style.overscrollBehaviorY
 
-    html.style.backgroundColor = surfaceBg
-    body.style.backgroundColor = surfaceBg
-    html.style.colorScheme = isDark ? 'dark' : 'light'
+    html.style.backgroundColor = chromeSurfaceBg
+    body.style.backgroundColor = chromeSurfaceBg
+    html.style.colorScheme = isBgDark ? 'dark' : 'light'
     body.style.overscrollBehaviorY = 'none'
 
     let themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
@@ -430,7 +480,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       themeMeta.name = 'theme-color'
       document.head.appendChild(themeMeta)
     }
-    themeMeta.setAttribute('content', surfaceBg)
+    themeMeta.setAttribute('content', chromeSurfaceBg)
 
     return () => {
       html.style.backgroundColor = prevHtmlBg
@@ -447,7 +497,26 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         }
       }
     }
-  }, [isDark, surfaceBg])
+  }, [isBgDark, chromeSurfaceBg])
+
+  // Load or swap the randomized background pattern once the ink splash completely blocks the screen
+  const handleSplashInComplete = React.useCallback(() => {
+    setBgPattern((prev) => pickRandomBgPattern(isDarkRef.current, prev?.pattern))
+  }, [])
+
+  // Safety net: ensure a background is chosen if verification finishes before splash-in (e.g. throttled tab)
+  React.useEffect(() => {
+    if (tapPhase === 'verified') {
+      setBgPattern((prev) => prev ?? pickRandomBgPattern(isDarkRef.current))
+    }
+  }, [tapPhase])
+
+  // Swap to a dark-safe pattern if the device switches into dark mode while a light-only pattern is active
+  React.useEffect(() => {
+    if (isDark && bgPattern?.lightOnly) {
+      setBgPattern((prev) => pickRandomBgPattern(true, prev?.pattern))
+    }
+  }, [isDark, bgPattern?.lightOnly])
 
   const commErrorRate = passModel?.commErrorRate ?? DEFAULT_COMM_ERROR_RATE
 
@@ -544,10 +613,12 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   }, [tapPhase, tapKey])
   */
 
-  // Reveal recorded pass text fields shortly after the panel lands (simulates remote record lookup)
+  // Reveal recorded pass text fields shortly after the ink splash clears so layout stays stable during the wipe
   React.useEffect(() => {
-    if (tapPhase !== 'verified' || !passModel || passModel.details.length === 0) {
-      setDetailsLoaded(false)
+    if (tapPhase !== 'verified' || splashMounted || !passModel || passModel.details.length === 0) {
+      if (tapPhase !== 'verified') {
+        setDetailsLoaded(false)
+      }
       return
     }
     const fetchDelayMs =
@@ -557,7 +628,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       setDetailsLoaded(true)
     }, fetchDelayMs)
     return () => window.clearTimeout(timer)
-  }, [tapPhase, tapKey, passModel])
+  }, [tapPhase, splashMounted, tapKey, passModel])
 
   // Dynamically measure available viewport height for the info section and full expanded height
   const measureDetails = React.useCallback(() => {
@@ -955,21 +1026,37 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
         isDark
           ? 'text-white selection:bg-white/20'
           : 'nfc-tap-light text-[#11131a] selection:bg-black/10'
-      }`}
+      } ${isBgDark ? '' : 'nfc-tap-bg-light'}`}
       style={
         {
           backgroundColor: surfaceBg,
-          '--nfc-accent': accentTheme.hex,
-          '--nfc-accent-rgb': accentTheme.rgb,
+          '--nfc-accent': bgAccentTheme.hex,
+          '--nfc-accent-rgb': bgAccentTheme.rgb,
         } as React.CSSProperties
       }
     >
+      {/* Randomized Splatoon UI section pattern background (mounts once ink splash covers the viewport) */}
+      {bgPattern && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+          style={{ opacity: bgPattern.opacity }}
+        >
+          <Section
+            as="div"
+            pattern={bgPattern.pattern}
+            className="h-full w-full !p-0"
+          />
+        </div>
+      )}
+
       {/* Splatoon-style WebGL ink splash page transition: splashes in on load, wipes away on verify */}
       {splashMounted && (
         <InkSplashOverlay
           state={tapPhase === 'reading' ? 'in' : 'out'}
           color={splashInk.color}
           seed={tapKey}
+          onInComplete={handleSplashInComplete}
           onOutComplete={() => setSplashMounted(false)}
           className="z-40"
         />
@@ -1029,15 +1116,15 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       >
         <div className="overflow-hidden">
           <header
-            className={`mx-auto flex w-full max-w-md items-center justify-between px-5 pt-4 pb-1 transition-transform duration-400 ease-out motion-reduce:transition-none ${
+            className={`mx-auto flex w-full max-w-md items-center justify-between gap-2 px-5 pt-4 pb-1 transition-transform duration-400 ease-out motion-reduce:transition-none ${
               showChrome ? 'translate-y-0' : '-translate-y-2'
             }`}
           >
             <a
               href={buildHashPath({ page: 'home' })}
               tabIndex={showChrome ? 0 : -1}
-              className={`font-heading text-lg font-normal tracking-wide transition-colors ${
-                isDark
+              className={`font-heading min-w-0 truncate text-lg font-normal tracking-wide transition-colors ${
+                isBgDark
                   ? 'text-white/85 hover:text-white'
                   : 'text-[#11131a]/80 hover:text-[#11131a]'
               }`}
@@ -1045,33 +1132,25 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               {t('app.title')}
             </a>
 
-            <div
-              role="group"
+            <SegmentedControl
+              appearance="track"
+              density="compact"
+              value={locale}
+              onValueChange={(next) => setLocale(next as Locale)}
               aria-label={t('nav.language')}
-              className={`inline-flex items-center gap-0.5 rounded-full p-1 ring-1 backdrop-blur-md ${
-                isDark
-                  ? 'bg-white/8 ring-white/10'
-                  : 'bg-black/[0.05] ring-black/[0.08]'
-              }`}
+              className="shrink-0 opacity-75 transition-opacity hover:opacity-100 focus-within:opacity-100"
+              style={{ '--segmented-control-track-width': '3rem' } as React.CSSProperties}
             >
               {SUPPORTED_LOCALES.map((item) => (
-                <button
+                <SegmentedControlItem
                   key={item.code}
-                  type="button"
-                  tabIndex={showChrome ? 0 : -1}
-                  onClick={() => setLocale(item.code)}
-                  className={`cursor-pointer rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors ${
-                    locale === item.code
-                      ? accentTheme.activePill
-                      : isDark
-                        ? 'text-white/65 hover:text-white'
-                        : 'text-[#11131a]/60 hover:text-[#11131a]'
-                  }`}
+                  value={item.code}
+                  tabIndex={showChrome ? undefined : -1}
                 >
                   {item.shortLabel}
-                </button>
+                </SegmentedControlItem>
               ))}
-            </div>
+            </SegmentedControl>
           </header>
         </div>
       </div>
@@ -1086,10 +1165,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
             tapPhase === 'verified' ? '' : 'pointer-events-none select-none'
           }`}
         >
-          <div
-            key={tapPhase === 'verified' ? `card-${tapKey}` : 'card-hidden'}
-            className={tapPhase === 'verified' ? 'nfc-card-reveal' : 'opacity-0'}
-          >
+          <div className={tapPhase === 'verified' ? 'nfc-card-reveal' : 'opacity-0'}>
             <CardImage className="overflow-visible transition-transform duration-300 ease-out hover:[transform:rotate(0deg)]">
               <button
                 type="button"
@@ -1099,10 +1175,10 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
                 onPointerLeave={resetTilt}
                 title={t('nfcTap.tapCardHint')}
                 className={`group relative block w-full cursor-pointer overflow-hidden transition-transform duration-200 ease-out focus:outline-none focus-visible:ring-2 ${
-                  isDark
+                  isBgDark
                     ? 'bg-white/5 focus-visible:ring-white'
                     : 'bg-black/5 focus-visible:ring-[#11131a]'
-                } ${accentTheme.cardShadow}`}
+                } ${bgAccentTheme.cardShadow}`}
                 style={{
                   aspectRatio: `${template.physicalSizeMm.width} / ${template.physicalSizeMm.height}`,
                   borderRadius: cardCornerRadius,
@@ -1209,7 +1285,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               className={`text-sm font-extrabold tracking-wide ${
                 tapPhase === 'reading'
                   ? splashInk.text
-                  : isDark
+                  : isBgDark
                     ? 'text-white'
                     : 'text-[#11131a]'
               }`}
@@ -1220,7 +1296,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               className={`text-xs font-medium ${
                 tapPhase === 'reading'
                   ? splashInk.subtext
-                  : isDark
+                  : isBgDark
                     ? 'text-white/55'
                     : 'text-[#11131a]/55'
               }`}
@@ -1248,7 +1324,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
           style={lockedSlotHeight !== null ? { height: `${lockedSlotHeight}px` } : undefined}
         >
           <TornCard
-            key={tapPhase === 'verified' ? `sheet-${tapKey}` : 'sheet-hidden'}
             variant="a"
             rotation="0deg"
             background={accentTheme.panelColor}
@@ -1494,8 +1569,8 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
               href={buildHashPath({ page: 'editor', templateId: template.id })}
               tabIndex={showChrome ? 0 : -1}
               className={`inline-flex items-center gap-1 text-xs font-medium transition-colors ${
-                isDark ? 'text-white/40' : 'text-[#11131a]/45'
-              } ${accentTheme.linkHover}`}
+                isBgDark ? 'text-white/40' : 'text-[#11131a]/45'
+              } ${bgAccentTheme.linkHover}`}
             >
               <span>{t('nfcTap.customizeOwn')}</span>
               <ArrowUpRight className="h-3 w-3" />

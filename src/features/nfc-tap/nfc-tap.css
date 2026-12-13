@@ -147,15 +147,15 @@
   mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
 }
 
-/* Compact padding, left-aligned copy, and mode-tuned drop shadow for TornCard pass sheet */
+/* Compact padding, left-aligned copy, and background-tuned drop shadow for TornCard pass sheet */
 .nfc-torn-panel [class*='visual'] {
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72))
-    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.38))
+    drop-shadow(0 4px 12px rgba(0, 0, 0, 0.24));
 }
 
-.nfc-tap-light .nfc-torn-panel [class*='visual'] {
-  filter: drop-shadow(0 10px 24px rgba(15, 23, 42, 0.09))
-    drop-shadow(0 3px 8px rgba(15, 23, 42, 0.05));
+.nfc-tap-bg-light .nfc-torn-panel [class*='visual'] {
+  filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.06))
+    drop-shadow(0 2px 6px rgba(15, 23, 42, 0.03));
 }
 
 .nfc-torn-panel [class*='alertContent'] {

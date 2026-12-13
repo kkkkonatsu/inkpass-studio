@@ -13,6 +13,8 @@ export interface InkSplashOverlayProps {
   durationInMs?: number
   /** Duration of the wipe-out phase in ms (default 780) */
   durationOutMs?: number
+  /** Fired once the 'in' splash covers the entire viewport */
+  onInComplete?: () => void
   /** Fired once the 'out' wipe finishes completely */
   onOutComplete?: () => void
   className?: string
@@ -120,22 +122,26 @@ float circle(vec2 _uv, float _radius, vec2 _pos) {
   return smoothstep(0.4 * u_progress, -0.4, dist) + (1.0 * smoothstep(0.9, 1.0, u_progress));
 }
 
-float swipe(vec2 _uv, float _progress) {
-  vec2 mx = u_resolution.xy / min(u_resolution.y, u_resolution.x);
-  return smoothstep(
-    _uv.y + (0.5 - 0.1 * (1.0 - _progress)) / mx.y,
-    _uv.y + (0.5 + 0.5 * (1.0 - _progress)) / mx.y,
-    _progress
-  ) * (0.8 + 0.2 * smoothstep(0.0, 0.5, _progress));
+float swipe(float _ny, float _progress) {
+  float band = 0.34;
+  float edge = _progress * (1.0 + band);
+  return smoothstep(_ny, _ny + band, edge);
+}
+
+float inkMask(float n, float c) {
+  if (c <= 0.0) return 0.0;
+  if (c >= 1.0) return 1.0;
+  return step(n, c);
 }
 
 void main() {
   vec2 uv = getScreenSpace();
+  float ny = gl_FragCoord.y / max(u_resolution.y, 1.0);
   vec2 pos = mix(u_start, vec2(0.0, 0.0), u_progress);
 
-  float c = u_animatingOut ? swipe(uv, u_progress) : circle(uv, 0.8 * u_progress, pos);
+  float c = u_animatingOut ? swipe(ny, u_progress) : circle(uv, 0.8 * u_progress, pos);
   float c2 = u_animatingOut
-    ? swipe(uv, (1.0 + (0.1 * smoothstep(u_progress, 1.0, 0.9))) * u_progress)
+    ? swipe(ny, min(1.0, u_progress * 1.06))
     : circle(uv, 0.9 * u_progress, pos);
   float c3 = u_animatingOut ? 0.0 : circle(uv, 0.95 * u_progress, pos);
 
@@ -143,9 +149,9 @@ void main() {
   vec2 noisePos = vec2(uv.x, uv.y + u_noiseY);
   float n = (snoise((noisePos + u_seed) * noiseSize) + 1.0) * 0.5;
 
-  vec4 shadow = vec4(vec3(0.0), step(n, c3) * 0.22);
-  vec4 altColor = vec4(min(u_color * 1.18, vec3(1.0)), step(n, c2));
-  vec4 topColor = vec4(u_color, step(n, c));
+  vec4 shadow = vec4(vec3(0.0), inkMask(n, c3) * 0.22);
+  vec4 altColor = vec4(min(u_color * 1.18, vec3(1.0)), inkMask(n, c2));
+  vec4 topColor = vec4(u_color, inkMask(n, c));
 
   vec4 layers = mix(altColor, topColor, topColor.a);
   layers = mix(shadow, layers, layers.a);
@@ -232,6 +238,7 @@ export function InkSplashOverlay({
   seed = 0,
   durationInMs = 460,
   durationOutMs = 780,
+  onInComplete,
   onOutComplete,
   className = '',
 }: InkSplashOverlayProps) {
@@ -249,10 +256,12 @@ export function InkSplashOverlay({
   const startPosRef = React.useRef<readonly [number, number]>(
     START_POSITIONS[seed % START_POSITIONS.length]
   )
+  const onInCompleteRef = React.useRef(onInComplete)
   const onOutCompleteRef = React.useRef(onOutComplete)
   const [fallbackMode, setFallbackMode] = React.useState(false)
 
   colorRef.current = color
+  onInCompleteRef.current = onInComplete
   onOutCompleteRef.current = onOutComplete
 
   const drawFrame = React.useCallback(() => {
@@ -400,6 +409,12 @@ export function InkSplashOverlay({
   // Drive splash-in ('in') and liquid wipe-out ('out') tweens
   React.useEffect(() => {
     if (fallbackMode) {
+      if (state === 'in') {
+        const timer = window.setTimeout(() => {
+          onInCompleteRef.current?.()
+        }, 0)
+        return () => window.clearTimeout(timer)
+      }
       if (state === 'out') {
         const timer = window.setTimeout(() => {
           onOutCompleteRef.current?.()
@@ -429,10 +444,10 @@ export function InkSplashOverlay({
       if (startTime === null) startTime = now
       const elapsed = now - startTime
       const rawT = Math.min(1, elapsed / duration)
-      const easedT = isOpening ? rawT : rawT * rawT
+      const easedT = isOpening ? rawT : rawT * rawT * (3 - 2 * rawT)
       const nextProgress = startVal + (endVal - startVal) * easedT
       progressRef.current = nextProgress
-      noiseYRef.current = isOpening ? 0 : 1000 * (1 - nextProgress)
+      noiseYRef.current = isOpening ? 0 : 1.6 * (1 - nextProgress)
 
       drawFrame()
 
@@ -440,7 +455,9 @@ export function InkSplashOverlay({
         rafId = window.requestAnimationFrame(tick)
       } else if (!finished) {
         finished = true
-        if (!isOpening) {
+        if (isOpening) {
+          onInCompleteRef.current?.()
+        } else {
           onOutCompleteRef.current?.()
         }
       }
