@@ -482,14 +482,9 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     const prevColorScheme = html.style.colorScheme
     const prevOverscroll = body.style.overscrollBehaviorY
 
-    let themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
-    const createdMeta = !themeMeta
-    const prevThemeColor = themeMeta?.getAttribute('content') ?? null
-    if (!themeMeta) {
-      themeMeta = document.createElement('meta')
-      themeMeta.name = 'theme-color'
-      document.head.appendChild(themeMeta)
-    }
+    const existingMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
+    const hadExistingMeta = Boolean(existingMeta)
+    const prevThemeColor = existingMeta?.getAttribute('content') ?? null
     body.style.overscrollBehaviorY = 'none'
 
     return () => {
@@ -497,19 +492,21 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
       body.style.backgroundColor = prevBodyBg
       html.style.colorScheme = prevColorScheme
       body.style.overscrollBehaviorY = prevOverscroll
-      if (createdMeta) {
-        themeMeta?.remove()
-      } else if (themeMeta) {
-        if (prevThemeColor === null) {
-          themeMeta.removeAttribute('content')
-        } else {
-          themeMeta.setAttribute('content', prevThemeColor)
+      document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove())
+      if (hadExistingMeta) {
+        const restored = document.createElement('meta')
+        restored.name = 'theme-color'
+        if (prevThemeColor !== null) {
+          restored.setAttribute('content', prevThemeColor)
         }
+        document.head.appendChild(restored)
       }
     }
   }, [])
 
-  // Smoothly sync iOS Safari status bar, bottom toolbar tint, and overscroll canvas across splash -> verified
+  // Sync iOS Safari status bar, bottom toolbar tint, and overscroll canvas across splash -> verified.
+  // Replacing the <meta name="theme-color"> node forces WebKit to fire themeColorDidChange immediately
+  // instead of caching the old value until Safari is reopened.
   React.useEffect(() => {
     const html = document.documentElement
     const body = document.body
@@ -517,10 +514,11 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     body.style.backgroundColor = activeChromeBg
     html.style.colorScheme = activeColorSchemeDark ? 'dark' : 'light'
 
-    const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
-    if (themeMeta) {
-      themeMeta.setAttribute('content', activeChromeBg)
-    }
+    document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove())
+    const freshMeta = document.createElement('meta')
+    freshMeta.name = 'theme-color'
+    freshMeta.content = activeChromeBg
+    document.head.appendChild(freshMeta)
   }, [activeChromeBg, activeColorSchemeDark])
 
   // Load or swap the randomized background pattern once the ink splash completely blocks the screen
