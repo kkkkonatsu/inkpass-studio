@@ -389,7 +389,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
 
   const [tapPhase, setTapPhase] = React.useState<'reading' | 'verified'>('reading')
   const [splashMounted, setSplashMounted] = React.useState(true)
-  const [splashCovered, setSplashCovered] = React.useState(false)
   const [commErrorOpen, setCommErrorOpen] = React.useState(false)
   const [chromeVisible, setChromeVisible] = React.useState(false)
   const [showAppFallback, setShowAppFallback] = React.useState(false)
@@ -452,28 +451,7 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     !bgPattern || bgPattern.tone === 'auto' ? isDark : bgPattern.tone === 'dark'
   const bgAccentPalette = isBgDark ? DARK_ACCENT_STYLES : LIGHT_ACCENT_STYLES
   const bgAccentTheme = bgAccentPalette[passModel?.accent ?? 'blue'] ?? bgAccentPalette.blue
-  const chromeSurfaceBg =
-    bgPattern?.tone === 'dark'
-      ? '#222222'
-      : bgPattern?.tone === 'light'
-        ? '#f8ece4'
-        : surfaceBg
-
-  // While the ink splash covers the full viewport, tint Safari's top/bottom bars to the ink color
-  // (or dim dark when the comm error modal backdrop is open), then transition to the revealed surface.
-  const isSplashChromeActive = tapPhase === 'reading' && splashCovered
-  const activeChromeBg = commErrorOpen
-    ? '#14161c'
-    : isSplashChromeActive
-      ? splashInk.color
-      : chromeSurfaceBg
-  const activeColorSchemeDark = commErrorOpen
-    ? true
-    : isSplashChromeActive
-      ? splashInk.text === 'text-white'
-      : isBgDark
-
-  // Preserve original document/Safari chrome styles and restore them only when leaving the NFC Tap page
+  // Match iOS Safari status bar, bottom toolbar tint, and overscroll canvas to the tinted page surface
   React.useEffect(() => {
     const html = document.documentElement
     const body = document.body
@@ -482,48 +460,40 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
     const prevColorScheme = html.style.colorScheme
     const prevOverscroll = body.style.overscrollBehaviorY
 
-    const existingMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
-    const hadExistingMeta = Boolean(existingMeta)
-    const prevThemeColor = existingMeta?.getAttribute('content') ?? null
+    html.style.backgroundColor = surfaceBg
+    body.style.backgroundColor = surfaceBg
+    html.style.colorScheme = isDark ? 'dark' : 'light'
     body.style.overscrollBehaviorY = 'none'
+
+    let themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null
+    const createdMeta = !themeMeta
+    const prevThemeColor = themeMeta?.getAttribute('content') ?? null
+    if (!themeMeta) {
+      themeMeta = document.createElement('meta')
+      themeMeta.name = 'theme-color'
+      document.head.appendChild(themeMeta)
+    }
+    themeMeta.setAttribute('content', surfaceBg)
 
     return () => {
       html.style.backgroundColor = prevHtmlBg
       body.style.backgroundColor = prevBodyBg
       html.style.colorScheme = prevColorScheme
       body.style.overscrollBehaviorY = prevOverscroll
-      document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove())
-      if (hadExistingMeta) {
-        const restored = document.createElement('meta')
-        restored.name = 'theme-color'
-        if (prevThemeColor !== null) {
-          restored.setAttribute('content', prevThemeColor)
+      if (createdMeta) {
+        themeMeta?.remove()
+      } else if (themeMeta) {
+        if (prevThemeColor === null) {
+          themeMeta.removeAttribute('content')
+        } else {
+          themeMeta.setAttribute('content', prevThemeColor)
         }
-        document.head.appendChild(restored)
       }
     }
-  }, [])
-
-  // Sync iOS Safari status bar, bottom toolbar tint, and overscroll canvas across splash -> verified.
-  // Replacing the <meta name="theme-color"> node forces WebKit to fire themeColorDidChange immediately
-  // instead of caching the old value until Safari is reopened.
-  React.useEffect(() => {
-    const html = document.documentElement
-    const body = document.body
-    html.style.backgroundColor = activeChromeBg
-    body.style.backgroundColor = activeChromeBg
-    html.style.colorScheme = activeColorSchemeDark ? 'dark' : 'light'
-
-    document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove())
-    const freshMeta = document.createElement('meta')
-    freshMeta.name = 'theme-color'
-    freshMeta.content = activeChromeBg
-    document.head.appendChild(freshMeta)
-  }, [activeChromeBg, activeColorSchemeDark])
+  }, [isDark, surfaceBg])
 
   // Load or swap the randomized background pattern once the ink splash completely blocks the screen
   const handleSplashInComplete = React.useCallback(() => {
-    setSplashCovered(true)
     setBgPattern((prev) => pickRandomBgPattern(isDarkRef.current, prev?.pattern))
   }, [])
 
@@ -547,7 +517,6 @@ export function NfcTapPage({ templateId, query }: NfcTapPageProps) {
   React.useEffect(() => {
     setTapPhase('reading')
     setSplashMounted(true)
-    setSplashCovered(false)
     setCommErrorOpen(false)
     setChromeVisible(false)
     setShowAppFallback(false)
