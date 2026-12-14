@@ -122,7 +122,9 @@ describe('NFC Tap plugin', () => {
     expect(detectMobilePlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')).toBe('desktop')
 
     expect(getNintendoAppLaunchUrl('ios')).toBe(NSO_IOS_SCHEME)
+    expect(getNintendoAppLaunchUrl('ios')).toContain('znca/game/4834290508791808')
     expect(getNintendoAppLaunchUrl('android')).toBe(NSO_ANDROID_INTENT_URL)
+    expect(getNintendoAppLaunchUrl('android')).toContain('intent://znca/game/4834290508791808#Intent;')
     expect(getNintendoAppLaunchUrl('desktop')).toBe(NSO_APP_STORE_URL)
   })
 })

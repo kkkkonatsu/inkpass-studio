@@ -1,10 +1,13 @@
 export type MobilePlatform = 'ios' | 'android' | 'desktop'
 
 export const NSO_PACKAGE_ID = 'com.nintendo.znca'
-export const NSO_IOS_SCHEME = 'com.nintendo.znca://'
+/** Official Nintendo Switch App web-service ID for SplatNet 3 (イカリング3 / 鱿鱼圈3) */
+export const SPLATNET3_SERVICE_ID = '4834290508791808'
+export const SPLATNET3_DEEP_LINK_PATH = `znca/game/${SPLATNET3_SERVICE_ID}`
+export const NSO_IOS_SCHEME = `${NSO_PACKAGE_ID}://${SPLATNET3_DEEP_LINK_PATH}`
 export const NSO_APP_STORE_URL = 'https://apps.apple.com/app/nintendo-switch-online/id1234394418'
 export const NSO_PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${NSO_PACKAGE_ID}`
-export const NSO_ANDROID_INTENT_URL = `intent://#Intent;package=${NSO_PACKAGE_ID};scheme=${NSO_PACKAGE_ID};S.browser_fallback_url=${encodeURIComponent(NSO_PLAY_STORE_URL)};end`
+export const NSO_ANDROID_INTENT_URL = `intent://${SPLATNET3_DEEP_LINK_PATH}#Intent;package=${NSO_PACKAGE_ID};scheme=${NSO_PACKAGE_ID};S.browser_fallback_url=${encodeURIComponent(NSO_PLAY_STORE_URL)};end`
 
 /** Lightweight client-side OS detection for picking the best mobile app launcher URL. */
 export function detectMobilePlatform(
@@ -26,9 +29,9 @@ export function detectMobilePlatform(
 }
 
 /**
- * Returns the platform-appropriate URL to launch the Nintendo Switch App:
- * - Android Chrome: `intent://` opens the app directly and falls back to Google Play automatically.
- * - iOS Safari: `com.nintendo.znca://` opens the installed Nintendo Switch App.
+ * Returns the platform-appropriate URL to launch SplatNet 3 inside the Nintendo Switch App:
+ * - Android Chrome: `intent://` deep-links straight to SplatNet 3 and falls back to Google Play automatically.
+ * - iOS Safari: `com.nintendo.znca://znca/game/4834290508791808` opens SplatNet 3 in the installed app.
  * - Desktop: opens the App Store listing page.
  */
 export function getNintendoAppLaunchUrl(platform: MobilePlatform): string {
